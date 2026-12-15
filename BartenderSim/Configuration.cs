@@ -1,0 +1,15 @@
+using Dalamud.Configuration;
+
+namespace BartenderSim;
+
+[Serializable]
+public sealed class Configuration : IPluginConfiguration
+{
+    public int Version { get; set; } = 1;
+
+    public Dictionary<uint, IngredientEntry> Ingredients { get; set; } = new();
+
+    public List<RecipeEntry>? Recipes { get; set; }
+
+    public List<uint> RemovedIngredients { get; set; } = new();
+}
