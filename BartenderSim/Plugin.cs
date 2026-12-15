@@ -30,9 +30,10 @@ public sealed class Plugin : IDalamudPlugin
         this.chatGui = chatGui;
 
         var spriteDirectory = Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sprites");
+        DefaultData.InstallIfMissing(pluginInterface);
         var configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         var book = new IngredientBook(pluginInterface, configuration, textureProvider);
-        var recipeBook = new RecipeBook(pluginInterface, configuration, book, textureProvider);
+        var recipeBook = new RecipeBook(pluginInterface, configuration, textureProvider);
         pictureEditor = new PictureEditorWindow(textureProvider, textureReadback, book, recipeBook, Path.Combine(spriteDirectory, "icon_background.png"));
         windowSystem.AddWindow(pictureEditor);
         ingredients = new IngredientsWindow(textureProvider, book, pictureEditor);

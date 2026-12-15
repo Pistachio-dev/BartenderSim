@@ -1,0 +1,616 @@
+{
+  "$type": "BartenderSim.Configuration, BartenderSim",
+  "Version": 1,
+  "Ingredients": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.UInt32, System.Private.CoreLib],[BartenderSim.IngredientEntry, BartenderSim]], System.Private.CoreLib",
+    "24476": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "White powder",
+      "Tags": [
+        "spice",
+        "fresh"
+      ],
+      "CustomImage": null
+    },
+    "25010": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Mint",
+      "Tags": [
+        "spice",
+        "herb",
+        "fresh"
+      ],
+      "CustomImage": null
+    },
+    "25057": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Mezcal",
+      "Tags": [
+        "processed",
+        "creamy"
+      ],
+      "CustomImage": null
+    },
+    "25106": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Tequila",
+      "Tags": [
+        "liquor",
+        "strong"
+      ],
+      "CustomImage": null
+    },
+    "25107": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Sweet vermouth",
+      "Tags": [
+        "liquor",
+        "wine",
+        "sweet"
+      ],
+      "CustomImage": null
+    },
+    "25108": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Sugar",
+      "Tags": [
+        "seasoning",
+        "sweet"
+      ],
+      "CustomImage": null
+    },
+    "25303": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Pineapple juice",
+      "Tags": [
+        "fruit",
+        "juice",
+        "sweet"
+      ],
+      "CustomImage": null
+    },
+    "25305": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Lime",
+      "Tags": [
+        "fruit",
+        "citrus",
+        "fresh"
+      ],
+      "CustomImage": null
+    },
+    "25310": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Cranberry juice",
+      "Tags": [
+        "fruit",
+        "juice",
+        "sweet"
+      ],
+      "CustomImage": null
+    },
+    "25316": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Coconut cream",
+      "Tags": [
+        "fruit",
+        "creamy"
+      ],
+      "CustomImage": null
+    },
+    "1000012": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Absolut Vodka",
+      "Tags": [
+        "strong",
+        "liquor"
+      ],
+      "CustomImage": "ingredient-1000012-639329422261638794.png"
+    },
+    "1000003": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Sunflower seeds",
+      "Tags": [
+        "sweet"
+      ],
+      "CustomImage": "ingredient-1000003-639328498303471784.png"
+    },
+    "1000004": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "White rum",
+      "Tags": [
+        "liquor",
+        "strong"
+      ],
+      "CustomImage": "ingredient-1000004-17973441306023395.png"
+    },
+    "1000005": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Bourbon",
+      "Tags": [
+        "liquor",
+        "strong"
+      ],
+      "CustomImage": "ingredient-1000005-17973441306045088.png"
+    },
+    "1000006": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Gin",
+      "Tags": [
+        "liquor",
+        "strong"
+      ],
+      "CustomImage": "ingredient-1000006-17973441306059788.png"
+    },
+    "1000007": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Campari",
+      "Tags": [
+        "liquor",
+        "bitter"
+      ],
+      "CustomImage": "ingredient-1000007-17973441306073859.png"
+    },
+    "1000008": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Triple sec",
+      "Tags": [
+        "liquor",
+        "orange",
+        "sweet"
+      ],
+      "CustomImage": "ingredient-1000008-17973441306087369.png"
+    },
+    "1000009": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Angostura bitters",
+      "Tags": [
+        "bitters",
+        "bitter"
+      ],
+      "CustomImage": "ingredient-1000009-17973441306101142.png"
+    },
+    "1000010": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Soda water",
+      "Tags": [
+        "mixer",
+        "fresh"
+      ],
+      "CustomImage": "ingredient-1000010-17973441306116492.png"
+    },
+    "1000011": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Ginger beer",
+      "Tags": [
+        "mixer",
+        "fresh"
+      ],
+      "CustomImage": "ingredient-1000011-17973441306129491.png"
+    }
+  },
+  "Recipes": [
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Mojito",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000004,
+          "Count": 4
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25305,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25010,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25108,
+          "Count": 1
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000010,
+          "Count": 2
+        }
+      ],
+      "Method": 0,
+      "OnIce": true,
+      "Garnish": 2,
+      "Glass": 1,
+      "Price": 130,
+      "Notes": "Muddle mint, sugar and lime, add ice and rum, top with soda and stir lightly.",
+      "Picture": "recipe-17973441306167148.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Margarita",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25106,
+          "Count": 5
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000008,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25305,
+          "Count": 2
+        }
+      ],
+      "Method": 2,
+      "OnIce": false,
+      "Garnish": 0,
+      "Glass": 2,
+      "Price": 150,
+      "Notes": "Shake with ice and strain into a chilled cocktail glass. A half salt rim is optional.",
+      "Picture": "recipe-17973441306180188.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Daiquiri",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000004,
+          "Count": 6
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25305,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25108,
+          "Count": 1
+        }
+      ],
+      "Method": 2,
+      "OnIce": false,
+      "Garnish": 0,
+      "Glass": 2,
+      "Price": 130,
+      "Notes": "Stir the sugar into rum and lime until it dissolves, then shake with ice and strain.",
+      "Picture": "recipe-17973441306195307.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Negroni",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000006,
+          "Count": 3
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000007,
+          "Count": 3
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25107,
+          "Count": 3
+        }
+      ],
+      "Method": 1,
+      "OnIce": true,
+      "Garnish": 1,
+      "Glass": 0,
+      "Price": 160,
+      "Notes": "Equal parts, built over ice and stirred gently. Traditionally garnished with half an orange slice.",
+      "Picture": "recipe-17973441306208207.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Old Fashioned",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000005,
+          "Count": 4
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25108,
+          "Count": 1
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000009,
+          "Count": 1
+        }
+      ],
+      "Method": 1,
+      "OnIce": true,
+      "Garnish": 3,
+      "Glass": 0,
+      "Price": 170,
+      "Notes": "Muddle sugar with bitters and a splash of water, add ice and whiskey, stir gently.",
+      "Picture": "recipe-17973441306220861.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Cosmopolitan",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000012,
+          "Count": 4
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000008,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25305,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25310,
+          "Count": 3
+        }
+      ],
+      "Method": 2,
+      "OnIce": false,
+      "Garnish": 1,
+      "Glass": 2,
+      "Price": 160,
+      "Notes": "Shake well with ice and strain into a large cocktail glass.",
+      "Picture": "recipe-17973441306233334.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Pina Colada",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000004,
+          "Count": 4
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25316,
+          "Count": 2
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25303,
+          "Count": 4
+        }
+      ],
+      "Method": 2,
+      "OnIce": true,
+      "Garnish": 3,
+      "Glass": 1,
+      "Price": 150,
+      "Notes": "Blended with ice in the original; here it's shaken. Serve with a pineapple slice and a cherry.",
+      "Picture": "recipe-17973441306247926.png"
+    },
+    {
+      "$type": "BartenderSim.RecipeEntry, BartenderSim",
+      "Name": "Moscow Mule",
+      "Ingredients": [
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000012,
+          "Count": 3
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 1000011,
+          "Count": 8
+        },
+        {
+          "$type": "BartenderSim.RecipeIngredient, BartenderSim",
+          "IconId": 25305,
+          "Count": 1
+        }
+      ],
+      "Method": 0,
+      "OnIce": true,
+      "Garnish": 1,
+      "Glass": 0,
+      "Price": 140,
+      "Notes": "Vodka and ginger beer over ice, a squeeze of lime, stirred gently. Garnished with a lime slice.",
+      "Picture": "recipe-17973441306260824.png"
+    }
+  ],
+  "RemovedIngredients": [
+    24477,
+    24478,
+    24479,
+    25000,
+    25001,
+    25002,
+    25003,
+    25004,
+    25005,
+    25006,
+    25007,
+    25008,
+    25009,
+    25011,
+    25012,
+    25013,
+    25014,
+    25015,
+    25016,
+    25017,
+    25018,
+    25019,
+    25020,
+    25021,
+    25022,
+    25023,
+    25024,
+    25025,
+    25026,
+    25027,
+    25028,
+    25029,
+    25030,
+    25031,
+    25032,
+    25033,
+    25034,
+    25035,
+    25036,
+    25037,
+    25038,
+    25039,
+    25040,
+    25041,
+    25042,
+    25043,
+    25044,
+    25045,
+    25046,
+    25047,
+    25048,
+    25049,
+    25051,
+    25052,
+    25053,
+    25054,
+    25055,
+    25056,
+    25058,
+    25059,
+    25060,
+    25061,
+    25101,
+    25102,
+    25103,
+    25104,
+    25105,
+    25109,
+    25110,
+    25151,
+    25152,
+    25153,
+    25154,
+    25155,
+    25156,
+    25157,
+    25158,
+    25159,
+    25160,
+    25201,
+    25202,
+    25203,
+    25204,
+    25205,
+    25206,
+    25207,
+    25208,
+    25209,
+    25210,
+    25211,
+    25212,
+    25213,
+    25214,
+    25215,
+    25216,
+    25217,
+    25218,
+    25219,
+    25220,
+    25221,
+    25222,
+    25223,
+    25224,
+    25225,
+    25226,
+    25227,
+    25228,
+    25229,
+    25230,
+    25231,
+    25232,
+    25233,
+    25234,
+    25235,
+    25236,
+    25237,
+    25238,
+    25239,
+    25240,
+    25241,
+    25251,
+    25252,
+    25253,
+    25254,
+    25301,
+    25302,
+    25304,
+    25306,
+    25307,
+    25308,
+    25309,
+    25311,
+    25312,
+    25313,
+    25314,
+    25315,
+    25317,
+    25318,
+    25319,
+    25320,
+    25321,
+    25322,
+    25323,
+    25324,
+    25325,
+    25326,
+    25327,
+    25328,
+    25329,
+    25330,
+    25331,
+    25332,
+    25333,
+    25334,
+    25335,
+    25351,
+    25352,
+    25353,
+    25354,
+    25355,
+    25356,
+    25357,
+    25358,
+    25359,
+    25360,
+    25401,
+    25402,
+    25403,
+    25404,
+    25405,
+    25406,
+    25407,
+    25408,
+    25409,
+    25410,
+    25411,
+    25412,
+    25413,
+    25451,
+    25452,
+    25453
+  ]
+}

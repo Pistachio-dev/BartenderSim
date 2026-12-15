@@ -8,23 +8,21 @@ public sealed class RecipeBook
 {
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly Configuration configuration;
-    private readonly IngredientBook ingredients;
     private readonly ITextureProvider textureProvider;
 
-    public RecipeBook(IDalamudPluginInterface pluginInterface, Configuration configuration, IngredientBook ingredients, ITextureProvider textureProvider)
+    public RecipeBook(IDalamudPluginInterface pluginInterface, Configuration configuration, ITextureProvider textureProvider)
     {
         this.textureProvider = textureProvider;
         PictureDirectory = Path.Combine(pluginInterface.GetPluginConfigDirectory(), "recipes");
         this.pluginInterface = pluginInterface;
         this.configuration = configuration;
-        this.ingredients = ingredients;
     }
 
     public int Revision { get; private set; }
 
     public string PictureDirectory { get; }
 
-    public List<RecipeEntry> Recipes => configuration.Recipes ??= Seed();
+    public List<RecipeEntry> Recipes => configuration.Recipes ??= new();
 
     public ISharedImmediateTexture? Picture(RecipeEntry recipe)
     {
@@ -132,66 +130,5 @@ public sealed class RecipeBook
         {
             File.Delete(path);
         }
-    }
-
-    private List<RecipeEntry> Seed()
-    {
-        var recipes = new List<RecipeEntry>
-        {
-            Starter("Sunset Static", [2, 3, 0, 0, 1], MixMethod.Build, true, Garnish.LemonTwist, GlassKind.Tumbler, 140, "Sweet and fizzy, with a light kick."),
-            Starter("Moss Garden", [0, 3, 2, 1, 0], MixMethod.Shake, true, Garnish.Mint, GlassKind.TallGlass, 120, "Bitter and refreshing."),
-            Starter("Velvet Thunder", [1, 0, 0, 2, 3], MixMethod.Shake, false, Garnish.Cherry, GlassKind.CocktailCup, 210, "Creamy on top, strong underneath."),
-            Starter("Blue Hour", [0, 4, 0, 0, 2], MixMethod.Stir, false, Garnish.LemonTwist, GlassKind.CocktailCup, 180, "Cold, clear and sharp."),
-            Starter("Hearthlight", [4, 0, 0, 2, 0], MixMethod.Stir, true, Garnish.None, GlassKind.Tumbler, 160, "Sweet and warm."),
-            Starter("Neon Drizzle", [1, 1, 1, 1, 1], MixMethod.Shake, true, Garnish.Cherry, GlassKind.TallGlass, 150, "A little of everything."),
-            Starter("Quiet Harbor", [0, 3, 0, 2, 0], MixMethod.Build, true, Garnish.Mint, GlassKind.TallGlass, 90, "Soft and mild."),
-        };
-
-        configuration.Recipes = recipes;
-        pluginInterface.SavePluginConfig(configuration);
-        return recipes;
-    }
-
-    private RecipeEntry Starter(string name, int[] familyPortions, MixMethod method, bool onIce, Garnish garnish, GlassKind glass, int price, string notes)
-    {
-        var recipe = new RecipeEntry
-        {
-            Name = name,
-            Method = method,
-            OnIce = onIce,
-            Garnish = garnish,
-            Glass = glass,
-            Price = price,
-            Notes = notes,
-        };
-
-        for (var family = 0; family < familyPortions.Length; family++)
-        {
-            if (familyPortions[family] == 0)
-            {
-                continue;
-            }
-
-            var pick = FirstOfFamily(family);
-            if (pick != null)
-            {
-                recipe.Ingredients.Add(new RecipeIngredient { IconId = pick.IconId, Count = familyPortions[family] });
-            }
-        }
-
-        return recipe;
-    }
-
-    private IngredientRecord? FirstOfFamily(int family)
-    {
-        foreach (var record in ingredients.Records)
-        {
-            if (record.Family == family)
-            {
-                return record;
-            }
-        }
-
-        return null;
     }
 }
