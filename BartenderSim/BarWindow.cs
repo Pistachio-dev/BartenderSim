@@ -690,7 +690,9 @@ public sealed class BarWindow : Window
     {
         if (glassContents.Count == 0)
         {
-            ImGui.TextColored(Muted, "Drag ingredients from the pantry onto the glass.");
+            ImGui.PushTextWrapPos(0f);
+            ImGui.TextColored(Muted, "Drag ingredients from the pantry\nonto the glass.");
+            ImGui.PopTextWrapPos();
             return;
         }
 
