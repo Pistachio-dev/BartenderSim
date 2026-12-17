@@ -10,11 +10,11 @@
       "bartending"
     ],
     "DalamudApiLevel": 15,
-    "AssemblyVersion": "0.0.0.1",
-    "Changelog": "- Initial prototype",
-    "DownloadLinkInstall": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.0.1_release/BartenderSim.zip",
-    "DownloadLinkUpdate": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.0.1_release/BartenderSim.zip",
-    "LastUpdate": 1797348501,
+    "AssemblyVersion": "0.0.1.0",
+    "Changelog": "- Added sounds. \n- Added the drink judgement system. \n- Improved the pantry resizing code. \n- Raised the maximum number of ingredients in a drink.\n- Changed how garnishes are used\n- Made mixing and blending fit the sound length",
+    "DownloadLinkInstall": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.1.0_release/BartenderSim.zip",
+    "DownloadLinkUpdate": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.1.0_release/BartenderSim.zip",
+    "LastUpdate": 1797518828,
     "InternalName": "BartenderSim"
   }
 ]
