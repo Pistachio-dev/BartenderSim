@@ -101,8 +101,13 @@ public sealed class PictureEditorWindow : Window, IDisposable
         replacing = record;
         recipeTarget = null;
         outputSizeIndex = 1;
-        useBackground = true;
+        useBackground = false;
         StartOver();
+        sourceName = "Current picture";
+        SetStatus("Loading the picture...", false);
+        loading = record.ImagePath != null
+            ? LoadAsync(record.ImagePath)
+            : textureProvider.GetFromGameIcon(new GameIconLookup(record.IconId)).RentAsync();
     }
 
     public void OpenForRecipe(RecipeEntry recipe)

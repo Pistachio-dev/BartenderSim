@@ -25,5 +25,7 @@ public sealed class IngredientRecord
 
     public string? ImagePath { get; init; }
 
-    public bool IsCustom => ImagePath != null;
+    public bool IsCustom => HeaderIconId == 0;
+
+    public bool HasOwnPicture => ImagePath != null;
 }

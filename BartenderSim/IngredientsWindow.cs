@@ -148,7 +148,7 @@ public sealed class IngredientsWindow : Window
         ImGui.Image(texture.Handle, new Vector2(IconSize * scale));
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(record.IsCustom ? $"Your picture\n{record.Category}" : $"Icon {record.IconId}\n{record.Category}");
+            ImGui.SetTooltip(record.HasOwnPicture ? $"Your picture\n{record.Category}" : $"Icon {record.IconId}\n{record.Category}");
         }
 
         ImGui.TableNextColumn();
@@ -229,29 +229,14 @@ public sealed class IngredientsWindow : Window
     private void DrawRowActions(IngredientRecord record)
     {
         var buttonSize = new Vector2(ImGui.GetFrameHeight());
-        if (!record.IsCustom)
+        if (ImGui.Button("P", buttonSize))
         {
-            if (ImGui.Button("R", buttonSize))
-            {
-                book.ResetToDefaults(record, book.NumberInCategory(record));
-            }
-
-            if (ImGui.IsItemHovered())
-            {
-                ImGui.SetTooltip("Reset the name and tags to their placeholders.");
-            }
+            pictureEditor.OpenForReplace(record);
         }
-        else
-        {
-            if (ImGui.Button("P", buttonSize))
-            {
-                pictureEditor.OpenForReplace(record);
-            }
 
-            if (ImGui.IsItemHovered())
-            {
-                ImGui.SetTooltip("Change the picture.");
-            }
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip("Edit the picture.");
         }
 
         ImGui.SameLine();

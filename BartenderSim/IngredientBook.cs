@@ -92,8 +92,6 @@ public sealed class IngredientBook
         if (!record.IsCustom)
         {
             configuration.RemovedIngredients.Add(record.IconId);
-            Reload();
-            return;
         }
 
         Reload();
@@ -118,13 +116,6 @@ public sealed class IngredientBook
     {
         record.Entry.Type = type;
         Save();
-    }
-
-    public void ResetToDefaults(IngredientRecord record, int numberInCategory)
-    {
-        record.Entry.Type = IngredientType.Default;
-        var defaults = CreateDefault(record.Category, numberInCategory, record.HeaderIconId);
-        Update(record, defaults.Name, string.Join(", ", defaults.Tags));
     }
 
     public int NumberInCategory(IngredientRecord record)
@@ -166,6 +157,7 @@ public sealed class IngredientBook
     private IngredientRecord[] Load()
     {
         var found = new List<IngredientRecord>();
+        var gameIds = new HashSet<uint>();
         var added = false;
         for (var index = 0; index < IconCategory.All.Length; index++)
         {
@@ -191,14 +183,19 @@ public sealed class IngredientBook
                     added = true;
                 }
 
-                found.Add(new IngredientRecord(iconId, category.HeaderIconId, label, entry) { Family = FamilyFromTags(entry.Tags) });
+                gameIds.Add(iconId);
+                found.Add(new IngredientRecord(iconId, category.HeaderIconId, label, entry)
+                {
+                    Family = FamilyFromTags(entry.Tags),
+                    ImagePath = entry.CustomImage != null ? Path.Combine(ImageDirectory, entry.CustomImage) : null,
+                });
             }
         }
 
         var customIds = new List<uint>();
         foreach (var pair in configuration.Ingredients)
         {
-            if (pair.Value.CustomImage != null)
+            if (pair.Value.CustomImage != null && !gameIds.Contains(pair.Key))
             {
                 customIds.Add(pair.Key);
             }
