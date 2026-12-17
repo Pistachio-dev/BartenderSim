@@ -64,7 +64,7 @@ public sealed class RecipeBook
             Name = $"{source.Name} (copy)",
             Method = source.Method,
             OnIce = source.OnIce,
-            Garnish = source.Garnish,
+            GarnishIngredient = source.GarnishIngredient,
             Glass = source.Glass,
             Price = source.Price,
             Notes = source.Notes,

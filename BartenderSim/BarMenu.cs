@@ -9,14 +9,6 @@ public enum MixMethod
     Shake,
 }
 
-public enum Garnish
-{
-    None,
-    LemonTwist,
-    Mint,
-    Cherry,
-}
-
 public enum GlassKind
 {
     Tumbler,
@@ -97,17 +89,6 @@ public static class BarMenu
             MixMethod.Build => "Build",
             MixMethod.Stir => "Stir",
             _ => "Shake",
-        };
-    }
-
-    public static string Label(Garnish garnish)
-    {
-        return garnish switch
-        {
-            Garnish.None => "No garnish",
-            Garnish.LemonTwist => "Lemon twist",
-            Garnish.Mint => "Mint sprig",
-            _ => "Cherry",
         };
     }
 

@@ -22,6 +22,7 @@ public sealed class BarWindow : Window
     private const uint NoIcon = 0;
     private const int AllFamilies = -2;
     private const float TabletIconSize = 24f;
+    private const float GarnishSlotSize = 40f;
     private const float FilterGap = 4f;
     private const float FilterPaddingY = 2f;
 
@@ -51,7 +52,7 @@ public sealed class BarWindow : Window
 
     private MixMethod method = MixMethod.Build;
     private bool onIce;
-    private Garnish garnish = Garnish.None;
+    private IngredientRecord? garnishRecord;
     private GlassKind glass = GlassKind.Tumbler;
     private double mixStartTime = double.NaN;
     private bool mixed;
@@ -62,6 +63,7 @@ public sealed class BarWindow : Window
     private uint draggedIcon = NoIcon;
     private IngredientRecord? draggedRecord;
     private bool hoveringGlass;
+    private bool hoveringGarnish;
     private IngredientRecord[]? pantry;
     private IngredientRecord[] shownItems = [];
     private int pantryRevision = -1;
@@ -157,7 +159,8 @@ public sealed class BarWindow : Window
     {
         var style = ImGui.GetStyle();
         var preparationHeight = (GlassChoiceSize * scale)
-            + (ImGui.GetFrameHeightWithSpacing() * 3f)
+            + (ImGui.GetFrameHeightWithSpacing() * 2f)
+            + (GarnishSlotSize * scale) + style.ItemSpacing.Y
             + (ImGui.GetTextLineHeightWithSpacing() * 2f)
             + (style.ItemSpacing.Y * 4f)
             + (style.WindowPadding.Y * 2f);
@@ -209,6 +212,8 @@ public sealed class BarWindow : Window
             }
         }
 
+        var rowStart = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(rowStart + (((GarnishSlotSize * scale) - ImGui.GetFrameHeight()) * 0.5f));
         if (ImGui.Checkbox("On ice", ref onIce))
         {
             if (onIce)
@@ -219,25 +224,60 @@ public sealed class BarWindow : Window
             ClearResult();
         }
 
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(-1);
-        if (ImGui.BeginCombo("##garnish", BarMenu.Label(garnish)))
-        {
-            for (var value = Garnish.None; value <= Garnish.Cherry; value++)
-            {
-                if (ImGui.Selectable(BarMenu.Label(value), garnish == value))
-                {
-                    garnish = value;
-                    PlayGarnishSound(value);
-                    ClearResult();
-                }
-            }
-
-            ImGui.EndCombo();
-        }
+        ImGui.SameLine(0f, 16f * scale);
+        DrawGarnishSlot(rowStart, scale);
 
         ImGui.TextColored(Neon, "GLASS");
         DrawGlassChoices(scale);
+    }
+
+    private void DrawGarnishSlot(float rowStart, float scale)
+    {
+        var size = new Vector2(GarnishSlotSize * scale);
+        ImGui.SetCursorPosY(rowStart + ((size.Y - ImGui.GetTextLineHeight()) * 0.5f));
+        ImGui.TextUnformatted("Garnish:");
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart);
+        var topLeft = ImGui.GetCursorScreenPos();
+        ImGui.InvisibleButton("##garnishSlot", size);
+        var hovered = ImGui.IsItemHovered();
+        hoveringGarnish = draggedIcon != NoIcon && ImGui.IsMouseHoveringRect(topLeft, topLeft + size, false);
+
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(topLeft, topLeft + size, ImGui.ColorConvertFloat4ToU32(new Vector4(1f, 1f, 1f, hoveringGarnish ? 0.14f : 0.05f)), 6f * scale);
+        if (garnishRecord != null)
+        {
+            var inset = new Vector2(PantryIconInset * scale);
+            drawList.AddImage(book.Texture(garnishRecord).GetWrapOrEmpty().Handle, topLeft + inset, topLeft + size - inset);
+        }
+
+        var frame = hoveringGarnish ? Cyan : NeonDim;
+        drawList.AddRect(topLeft, topLeft + size, ImGui.ColorConvertFloat4ToU32(frame), 6f * scale, ImDrawFlags.None, 1.5f * scale);
+
+        if (!hovered || draggedIcon != NoIcon)
+        {
+            return;
+        }
+
+        if (garnishRecord == null)
+        {
+            ImGui.SetTooltip("Drag an ingredient here to garnish the drink.");
+            return;
+        }
+
+        ImGui.SetTooltip($"{garnishRecord.Entry.Name}\nRight-click to take it off.");
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+        {
+            garnishRecord = null;
+            ClearResult();
+        }
+    }
+
+    private void SetGarnish(IngredientRecord item)
+    {
+        garnishRecord = item;
+        PlayGarnishSound(item.Entry.Type);
+        ClearResult();
     }
 
     private void DrawPantry(int columns, int rows, float cell, float gap, float scale)
@@ -364,7 +404,11 @@ public sealed class BarWindow : Window
 
         if (draggedIcon == item.IconId && ImGui.IsItemDeactivated())
         {
-            if (hoveringGlass)
+            if (hoveringGarnish)
+            {
+                SetGarnish(item);
+            }
+            else if (hoveringGlass)
             {
                 AddToGlass(item);
             }
@@ -472,7 +516,7 @@ public sealed class BarWindow : Window
 
         var size = PantryCellSize * scale;
         var center = ImGui.GetMousePos();
-        var full = glassContents.Count >= BarMenu.MaximumPortions;
+        var full = glassContents.Count >= BarMenu.MaximumPortions && !hoveringGarnish;
         var tint = full ? 0x70FFFFFFu : 0xF0FFFFFFu;
         var angle = hoveringGlass && !full ? PourTilt : 0f;
         if (draggedRecord == null)
@@ -524,6 +568,11 @@ public sealed class BarWindow : Window
             }
 
             glassContents[index] = current;
+        }
+
+        if (garnishRecord != null)
+        {
+            garnishRecord = FindInPantry(garnishRecord.IconId);
         }
 
         ClearResult();
@@ -589,20 +638,15 @@ public sealed class BarWindow : Window
         sounds.Play(type == IngredientType.Bottled ? SoundEffect.Pour : SoundEffect.Plop);
     }
 
-    private void PlayGarnishSound(Garnish value)
+    private void PlayGarnishSound(IngredientType type)
     {
-        if (value == Garnish.LemonTwist)
+        var effect = type switch
         {
-            sounds.Play(SoundEffect.Chop);
-        }
-        else if (value == Garnish.Mint)
-        {
-            sounds.Play(SoundEffect.Herb);
-        }
-        else if (value == Garnish.Cherry)
-        {
-            sounds.Play(SoundEffect.Grab);
-        }
+            IngredientType.Bottled => SoundEffect.Pour,
+            IngredientType.Chopped => SoundEffect.Chop,
+            _ => SoundEffect.Herb,
+        };
+        sounds.Play(effect);
     }
 
     private void RemoveFromGlass(uint iconId)
@@ -623,6 +667,7 @@ public sealed class BarWindow : Window
     private void EmptyGlass()
     {
         glassContents.Clear();
+        garnishRecord = null;
         ClearResult();
     }
 
@@ -756,7 +801,7 @@ public sealed class BarWindow : Window
         }
 
         DrawGlassContents(scale);
-        ImGui.TextColored(Muted, $"{BarMenu.Label(method)}, {(onIce ? "on ice" : "neat")}, {BarMenu.Label(garnish).ToLowerInvariant()}");
+        ImGui.TextColored(Muted, $"{BarMenu.Label(method)}, {(onIce ? "on ice" : "neat")}, {(garnishRecord == null ? "no garnish" : garnishRecord.Entry.Name.ToLowerInvariant())}");
         DrawFamilyTally(scale);
         ImGui.Spacing();
 
@@ -953,10 +998,37 @@ public sealed class BarWindow : Window
             ImGui.TextColored(Fail, "This recipe has no ingredients yet.");
         }
 
+        DrawTabletGarnish(recipe, iconSize, textOffset);
         ImGui.Spacing();
         ImGui.TextUnformatted($"{BarMenu.Label(recipe.Method)}, {(recipe.OnIce ? "on ice" : "neat")}");
-        ImGui.TextUnformatted(BarMenu.Label(recipe.Garnish));
         ImGui.TextUnformatted($"Serve in a {BarMenu.Label(recipe.Glass).ToLowerInvariant()}");
+    }
+
+    private void DrawTabletGarnish(RecipeEntry recipe, Vector2 iconSize, float textOffset)
+    {
+        if (recipe.GarnishIngredient == NoIcon)
+        {
+            ImGui.TextColored(Muted, "No garnish");
+            return;
+        }
+
+        var record = book.Find(recipe.GarnishIngredient);
+        if (record == null)
+        {
+            ImGui.TextColored(Fail, $"Garnish: missing ingredient ({recipe.GarnishIngredient})");
+            return;
+        }
+
+        var rowStart = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(rowStart + textOffset);
+        ImGui.TextColored(Muted, "Garnish:");
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart);
+        ImGui.Image(book.Texture(record).GetWrapOrEmpty().Handle, iconSize);
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart + textOffset);
+        ImGui.TextColored(BarMenu.FamilyColor(record.Family), record.Entry.Name);
+        ImGui.SetCursorPosY(rowStart + iconSize.Y + ImGui.GetStyle().ItemSpacing.Y);
     }
 
     private void FinishMix()
@@ -973,7 +1045,7 @@ public sealed class BarWindow : Window
                 continue;
             }
 
-            if (recipe.Method == method && recipe.OnIce == onIce && recipe.Garnish == garnish && recipe.Glass == glass)
+            if (recipe.Method == method && recipe.OnIce == onIce && recipe.GarnishIngredient == (garnishRecord?.IconId ?? NoIcon) && recipe.Glass == glass)
             {
                 match = recipe;
                 return;

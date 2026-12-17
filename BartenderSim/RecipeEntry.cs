@@ -11,7 +11,7 @@ public sealed class RecipeEntry
 
     public bool OnIce { get; set; }
 
-    public Garnish Garnish { get; set; } = Garnish.None;
+    public uint GarnishIngredient { get; set; }
 
     public GlassKind Glass { get; set; } = GlassKind.Tumbler;
 

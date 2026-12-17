@@ -242,20 +242,7 @@ public sealed class RecipesWindow : Window
             recipes.Save();
         }
 
-        ImGui.SetNextItemWidth(160f * scale);
-        if (ImGui.BeginCombo("Garnish", BarMenu.Label(recipe.Garnish)))
-        {
-            for (var value = Garnish.None; value <= Garnish.Cherry; value++)
-            {
-                if (ImGui.Selectable(BarMenu.Label(value), recipe.Garnish == value))
-                {
-                    recipe.Garnish = value;
-                    recipes.Save();
-                }
-            }
-
-            ImGui.EndCombo();
-        }
+        DrawGarnishChoice(recipe, scale);
 
         ImGui.SameLine(0f, 20f * scale);
         ImGui.SetNextItemWidth(160f * scale);
@@ -272,6 +259,46 @@ public sealed class RecipesWindow : Window
 
             ImGui.EndCombo();
         }
+    }
+
+    private void DrawGarnishChoice(RecipeEntry recipe, float scale)
+    {
+        var current = GarnishName(recipe.GarnishIngredient);
+        ImGui.SetNextItemWidth(200f * scale);
+        if (!ImGui.BeginCombo("Garnish", current))
+        {
+            return;
+        }
+
+        if (ImGui.Selectable("No garnish", recipe.GarnishIngredient == 0))
+        {
+            recipe.GarnishIngredient = 0;
+            recipes.Save();
+        }
+
+        foreach (var record in ingredients.Records)
+        {
+            ImGui.PushID((int)record.IconId);
+            if (ImGui.Selectable(record.Entry.Name, recipe.GarnishIngredient == record.IconId))
+            {
+                recipe.GarnishIngredient = record.IconId;
+                recipes.Save();
+            }
+
+            ImGui.PopID();
+        }
+
+        ImGui.EndCombo();
+    }
+
+    private string GarnishName(uint iconId)
+    {
+        if (iconId == 0)
+        {
+            return "No garnish";
+        }
+
+        return ingredients.Find(iconId)?.Entry.Name ?? $"Missing ingredient ({iconId})";
     }
 
     private void DrawIngredients(RecipeEntry recipe, float scale)
@@ -524,6 +551,11 @@ public sealed class RecipesWindow : Window
             }
         }
 
+        if (recipe.GarnishIngredient != 0 && ingredients.Find(recipe.GarnishIngredient) == null)
+        {
+            return "Its garnish no longer exists.";
+        }
+
         foreach (var other in recipes.Recipes)
         {
             if (other == recipe)
@@ -542,7 +574,7 @@ public sealed class RecipesWindow : Window
 
     private static bool SameDrink(RecipeEntry first, RecipeEntry second)
     {
-        if (first.Method != second.Method || first.OnIce != second.OnIce || first.Garnish != second.Garnish || first.Glass != second.Glass)
+        if (first.Method != second.Method || first.OnIce != second.OnIce || first.GarnishIngredient != second.GarnishIngredient || first.Glass != second.Glass)
         {
             return false;
         }
