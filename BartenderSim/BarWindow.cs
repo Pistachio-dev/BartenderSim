@@ -55,6 +55,7 @@ public sealed class BarWindow : Window
     private IngredientRecord? garnishRecord;
     private GlassKind glass = GlassKind.Tumbler;
     private double mixStartTime = double.NaN;
+    private double mixDuration = MixSeconds;
     private bool mixed;
     private RecipeEntry? match;
     private double revealTime;
@@ -810,7 +811,7 @@ public sealed class BarWindow : Window
 
         if (isMixing)
         {
-            var progress = (float)((ImGui.GetTime() - mixStartTime) / MixSeconds);
+            var progress = (float)((ImGui.GetTime() - mixStartTime) / mixDuration);
             if (progress >= 1f)
             {
                 FinishMix();
@@ -831,6 +832,7 @@ public sealed class BarWindow : Window
                 if (ImGui.Button("Mix", new Vector2(-1, 0)))
                 {
                     mixStartTime = ImGui.GetTime();
+                    mixDuration = method == MixMethod.Shake ? Math.Max(MixSeconds, sounds.LengthSeconds(SoundEffect.Shake)) : MixSeconds;
                     sounds.Play(method == MixMethod.Shake ? SoundEffect.Shake : SoundEffect.Stir);
                 }
             }

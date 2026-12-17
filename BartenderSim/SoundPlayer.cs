@@ -70,6 +70,17 @@ public sealed class SoundPlayer : IDisposable
         }
     }
 
+    public double LengthSeconds(SoundEffect effect)
+    {
+        var longest = 0;
+        foreach (var clip in clips[(int)effect])
+        {
+            longest = Math.Max(longest, clip.Length);
+        }
+
+        return longest / (double)(SampleRate * Channels);
+    }
+
     public void Play(SoundEffect effect)
     {
         if (mixer == null)
