@@ -58,6 +58,8 @@ public sealed class BarWindow : Window
 
     private MixMethod method = MixMethod.Build;
     private bool onIce;
+    private bool rim;
+    private bool strain;
     private IngredientRecord? garnishRecord;
     private GlassKind glass = GlassKind.Tumbler;
     private double mixStartTime = double.NaN;
@@ -178,7 +180,7 @@ public sealed class BarWindow : Window
     {
         var style = ImGui.GetStyle();
         var preparationHeight = (GlassChoiceSize * scale)
-            + (ImGui.GetFrameHeightWithSpacing() * 2f)
+            + (ImGui.GetFrameHeightWithSpacing() * 3f)
             + (GarnishSlotSize * scale) + style.ItemSpacing.Y
             + (ImGui.GetTextLineHeightWithSpacing() * 2f)
             + (style.ItemSpacing.Y * 4f)
@@ -231,8 +233,6 @@ public sealed class BarWindow : Window
             }
         }
 
-        var rowStart = ImGui.GetCursorPosY();
-        ImGui.SetCursorPosY(rowStart + (((GarnishSlotSize * scale) - ImGui.GetFrameHeight()) * 0.5f));
         if (ImGui.Checkbox("On ice", ref onIce))
         {
             if (onIce)
@@ -243,8 +243,19 @@ public sealed class BarWindow : Window
             ClearResult();
         }
 
-        ImGui.SameLine(0f, 16f * scale);
-        DrawGarnishSlot(rowStart, scale);
+        ImGui.SameLine();
+        if (ImGui.Checkbox("Rim", ref rim))
+        {
+            ClearResult();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Checkbox("Strain", ref strain))
+        {
+            ClearResult();
+        }
+
+        DrawGarnishSlot(ImGui.GetCursorPosY(), scale);
 
         ImGui.TextColored(Neon, "GLASS");
         DrawGlassChoices(scale);
@@ -842,7 +853,7 @@ public sealed class BarWindow : Window
         }
 
         DrawGlassContents(scale);
-        ImGui.TextColored(Muted, $"{BarMenu.Label(method)}, {(onIce ? "on ice" : "neat")}, {(garnishRecord == null ? "no garnish" : garnishRecord.Entry.Name.ToLowerInvariant())}");
+        ImGui.TextColored(Muted, $"{BarMenu.Label(method)}, {(onIce ? "on ice" : "neat")}{(rim ? ", rimmed" : string.Empty)}{(strain ? ", strained" : string.Empty)}, {(garnishRecord == null ? "no garnish" : garnishRecord.Entry.Name.ToLowerInvariant())}");
         DrawFamilyTally(scale);
         ImGui.Spacing();
 
@@ -1100,7 +1111,7 @@ public sealed class BarWindow : Window
 
         DrawTabletGarnish(recipe, iconSize, textOffset);
         ImGui.Spacing();
-        ImGui.TextUnformatted($"{BarMenu.Label(recipe.Method)}, {(recipe.OnIce ? "on ice" : "neat")}");
+        ImGui.TextUnformatted($"{BarMenu.Label(recipe.Method)}, {(recipe.OnIce ? "on ice" : "neat")}{(recipe.Rim ? ", rimmed" : string.Empty)}{(recipe.Strain ? ", strained" : string.Empty)}");
         ImGui.TextUnformatted($"Serve in a {BarMenu.Label(recipe.Glass).ToLowerInvariant()}");
     }
 
@@ -1142,7 +1153,7 @@ public sealed class BarWindow : Window
             servedIds.Add(item.IconId);
         }
 
-        verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, garnishRecord?.IconId ?? NoIcon, method, onIce, glass, IngredientName);
+        verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, garnishRecord?.IconId ?? NoIcon, method, onIce, rim, strain, glass, IngredientName);
         match = verdict.Kind == VerdictKind.Perfect ? verdict.Recipe : null;
         if (match != null)
         {

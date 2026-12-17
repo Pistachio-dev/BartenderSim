@@ -296,6 +296,22 @@ public sealed class RecipesWindow : Window
             recipes.Save();
         }
 
+        ImGui.SameLine();
+        var rim = recipe.Rim;
+        if (ImGui.Checkbox("Rim", ref rim))
+        {
+            recipe.Rim = rim;
+            recipes.Save();
+        }
+
+        ImGui.SameLine();
+        var strain = recipe.Strain;
+        if (ImGui.Checkbox("Strain", ref strain))
+        {
+            recipe.Strain = strain;
+            recipes.Save();
+        }
+
         ImGui.SameLine(0f, 20f * scale);
         ImGui.SetNextItemWidth(160f * scale);
         if (ImGui.BeginCombo("Glass", BarMenu.Label(recipe.Glass)))
@@ -614,7 +630,7 @@ public sealed class RecipesWindow : Window
 
     private static bool SameDrink(RecipeEntry first, RecipeEntry second)
     {
-        if (first.Method != second.Method || first.OnIce != second.OnIce || first.GarnishIngredient != second.GarnishIngredient || first.Glass != second.Glass)
+        if (first.Method != second.Method || first.OnIce != second.OnIce || first.Rim != second.Rim || first.Strain != second.Strain || first.GarnishIngredient != second.GarnishIngredient || first.Glass != second.Glass)
         {
             return false;
         }

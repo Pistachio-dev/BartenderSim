@@ -11,6 +11,10 @@ public sealed class RecipeEntry
 
     public bool OnIce { get; set; }
 
+    public bool Rim { get; set; }
+
+    public bool Strain { get; set; }
+
     public uint GarnishIngredient { get; set; }
 
     public GlassKind Glass { get; set; } = GlassKind.Tumbler;

@@ -22,6 +22,8 @@ public static class DrinkJudge
         uint garnish,
         MixMethod method,
         bool onIce,
+        bool rim,
+        bool strain,
         GlassKind glass,
         Func<uint, string> nameOf)
     {
@@ -35,7 +37,7 @@ public static class DrinkJudge
                 continue;
             }
 
-            var score = IngredientDistance(recipe, served, garnish) + PreparationDistance(recipe, method, onIce, glass);
+            var score = IngredientDistance(recipe, served, garnish) + PreparationDistance(recipe, method, onIce, rim, strain, glass);
             if (score < bestScore)
             {
                 bestScore = score;
@@ -58,9 +60,9 @@ public static class DrinkJudge
             return new DrinkVerdict(VerdictKind.ForgotIce, closest, string.Empty, string.Empty);
         }
 
-        if (closest.Method != method || closest.OnIce != onIce || closest.Glass != glass)
+        if (closest.Method != method || closest.OnIce != onIce || closest.Rim != rim || closest.Strain != strain || closest.Glass != glass)
         {
-            return new DrinkVerdict(VerdictKind.PersonalTouch, closest, string.Empty, PreparationAdvice(closest, method, onIce, glass));
+            return new DrinkVerdict(VerdictKind.PersonalTouch, closest, string.Empty, PreparationAdvice(closest, method, onIce, rim, strain, glass));
         }
 
         return new DrinkVerdict(VerdictKind.Perfect, closest, string.Empty, string.Empty);
@@ -168,7 +170,7 @@ public static class DrinkJudge
         return distance;
     }
 
-    private static float PreparationDistance(RecipeEntry recipe, MixMethod method, bool onIce, GlassKind glass)
+    private static float PreparationDistance(RecipeEntry recipe, MixMethod method, bool onIce, bool rim, bool strain, GlassKind glass)
     {
         var distance = 0f;
         if (recipe.Method != method)
@@ -177,6 +179,16 @@ public static class DrinkJudge
         }
 
         if (recipe.OnIce != onIce)
+        {
+            distance += PreparationPenalty;
+        }
+
+        if (recipe.Rim != rim)
+        {
+            distance += PreparationPenalty;
+        }
+
+        if (recipe.Strain != strain)
         {
             distance += PreparationPenalty;
         }
@@ -227,7 +239,7 @@ public static class DrinkJudge
         return JoinWithAnd(faults);
     }
 
-    private static string PreparationAdvice(RecipeEntry recipe, MixMethod method, bool onIce, GlassKind glass)
+    private static string PreparationAdvice(RecipeEntry recipe, MixMethod method, bool onIce, bool rim, bool strain, GlassKind glass)
     {
         var advice = new List<string>();
         if (recipe.Method != method)
@@ -248,6 +260,16 @@ public static class DrinkJudge
         if (!recipe.OnIce && onIce)
         {
             advice.Add("leave out the ice");
+        }
+
+        if (recipe.Strain != strain)
+        {
+            advice.Add(recipe.Strain ? "strain it" : "don't strain it");
+        }
+
+        if (recipe.Rim != rim)
+        {
+            advice.Add(recipe.Rim ? "rim the glass" : "skip the rim");
         }
 
         return JoinWithAnd(advice);
