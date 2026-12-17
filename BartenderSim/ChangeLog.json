@@ -1,5 +1,11 @@
 [
   {
+    "AssemblyVersion": "0.0.1.2",
+    "DalamudApiLevel": 15,
+    "ChangeLog": "- Added more sounds.\n- Failed drinks can now be served as custom recipes.\n- Added rimming and straining options.\n- Added a setting for sound volume",
+    "IsTest": false
+  },
+  {
     "AssemblyVersion": "0.0.1.1",
     "DalamudApiLevel": 15,
     "ChangeLog": "- Added sounds. \n- Added the drink judgement system. \n- Improved the pantry resizing code. \n- Raised the maximum number of ingredients in a drink.\n- Changed how garnishes are used\n- Made mixing and blending fit the sound length\n- Replaced the ingredient categories with Liquor, Beer, Wine, Juice, Virgin and Garnish\n- Added a button to edit any ingredient's picture, including game ingredients\n- Added a garnish section to the recipe editor\n- Added a Ko-fi button",
