@@ -25,7 +25,6 @@ public sealed class SoundPlayer : IDisposable
     private const int Channels = 1;
     private const int BufferMilliseconds = 40;
     private const int BufferCount = 2;
-    private const float Volume = 0.6f;
 
     private static readonly string[][] FileNames =
     [
@@ -44,9 +43,10 @@ public sealed class SoundPlayer : IDisposable
     private readonly float[][][] clips;
     private readonly MixingSampleProvider? mixer;
     private readonly WaveOut? output;
+    private readonly VolumeSampleProvider? master;
     private readonly Random random = new();
 
-    public SoundPlayer(string directory, IPluginLog log)
+    public SoundPlayer(string directory, float volume, IPluginLog log)
     {
         clips = new float[FileNames.Length][][];
         for (var effect = 0; effect < FileNames.Length; effect++)
@@ -58,7 +58,8 @@ public sealed class SoundPlayer : IDisposable
         {
             mixer = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(SampleRate, Channels)) { ReadFully = true };
             output = new WaveOut { BufferMilliseconds = BufferMilliseconds, NumberOfBuffers = BufferCount };
-            output.Init(new VolumeSampleProvider(mixer) { Volume = Volume });
+            master = new VolumeSampleProvider(mixer) { Volume = Math.Clamp(volume, 0f, 1f) };
+            output.Init(master);
             output.Play();
         }
         catch (Exception exception)
@@ -67,6 +68,14 @@ public sealed class SoundPlayer : IDisposable
             output?.Dispose();
             output = null;
             mixer = null;
+        }
+    }
+
+    public void SetVolume(float volume)
+    {
+        if (master != null)
+        {
+            master.Volume = Math.Clamp(volume, 0f, 1f);
         }
     }
 

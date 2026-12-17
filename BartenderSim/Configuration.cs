@@ -12,4 +12,6 @@ public sealed class Configuration : IPluginConfiguration
     public List<RecipeEntry>? Recipes { get; set; }
 
     public List<uint> RemovedIngredients { get; set; } = new();
+
+    public float SoundVolume { get; set; } = 0.6f;
 }

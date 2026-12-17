@@ -16,6 +16,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IngredientsWindow ingredients;
     private readonly PictureEditorWindow pictureEditor;
     private readonly RecipesWindow recipesWindow;
+    private readonly SettingsWindow settings;
     private readonly IChatGui chatGui;
     private readonly IPlayerState playerState;
     private readonly SoundPlayer sounds;
@@ -36,8 +37,8 @@ public sealed class Plugin : IDalamudPlugin
 
         var spriteDirectory = Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sprites");
         DefaultData.InstallIfMissing(pluginInterface);
-        sounds = new SoundPlayer(Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sounds"), log);
         var configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        sounds = new SoundPlayer(Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sounds"), configuration.SoundVolume, log);
         var book = new IngredientBook(pluginInterface, configuration, textureProvider);
         var recipeBook = new RecipeBook(pluginInterface, configuration, textureProvider);
         pictureEditor = new PictureEditorWindow(textureProvider, textureReadback, book, recipeBook, Path.Combine(spriteDirectory, "icon_background.png"));
@@ -46,7 +47,9 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.AddWindow(ingredients);
         recipesWindow = new RecipesWindow(book, recipeBook, pictureEditor);
         windowSystem.AddWindow(recipesWindow);
-        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, sounds);
+        settings = new SettingsWindow(pluginInterface, configuration, sounds);
+        windowSystem.AddWindow(settings);
+        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, settings.Toggle, sounds);
         windowSystem.AddWindow(bar);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -56,12 +59,14 @@ public sealed class Plugin : IDalamudPlugin
 
         pluginInterface.UiBuilder.Draw += windowSystem.Draw;
         pluginInterface.UiBuilder.OpenMainUi += bar.Toggle;
+        pluginInterface.UiBuilder.OpenConfigUi += settings.Toggle;
     }
 
     public void Dispose()
     {
         pluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         pluginInterface.UiBuilder.OpenMainUi -= bar.Toggle;
+        pluginInterface.UiBuilder.OpenConfigUi -= settings.Toggle;
         pictureEditor.Dispose();
         sounds.Dispose();
         windowSystem.RemoveAllWindows();
