@@ -18,6 +18,8 @@ public sealed class BarWindow : Window
     private const double MixSeconds = 1.2;
     private const double RevealSeconds = 0.6;
     private const int StyleColorCount = 12;
+    private const int MaximumCustomNameLength = 64;
+    private const string CustomDrinkPopup = "Name your drink###BartenderSimCustomDrink";
     private const float PantryCellSize = 52f;
     private const float PantryIconInset = 4f;
     private const float ContentIconSize = 26f;
@@ -64,6 +66,8 @@ public sealed class BarWindow : Window
     private RecipeEntry? match;
     private double revealTime;
     private DrinkVerdict? verdict;
+    private bool openCustomDrink;
+    private string customDrinkName = string.Empty;
     private readonly List<uint> servedIds = new(BarMenu.MaximumPortions);
     private int selectedRecipe;
     private uint draggedIcon = NoIcon;
@@ -877,6 +881,7 @@ public sealed class BarWindow : Window
 
             if (ImGui.Button("Empty the glass", new Vector2(-1, 0)))
             {
+                sounds.Play(SoundEffect.ThrowDrink);
                 EmptyGlass();
             }
 
@@ -926,16 +931,70 @@ public sealed class BarWindow : Window
         }
 
         ImGui.Spacing();
-        if (ImGui.Button("Serve", new Vector2(-1, 0)) && verdict != null)
+        if (ImGui.Button(match != null ? "Serve" : "Serve anyway", new Vector2(-1, 0)) && verdict != null)
         {
+            sounds.Play(SoundEffect.ServeDrink);
             serve(verdict);
             EmptyGlass();
         }
 
+        if (match == null && ImGui.Button("Serve as custom drink", new Vector2(-1, 0)))
+        {
+            customDrinkName = string.Empty;
+            openCustomDrink = true;
+        }
+
         if (ImGui.Button("Pour it out", new Vector2(-1, 0)))
         {
+            sounds.Play(SoundEffect.ThrowDrink);
             EmptyGlass();
         }
+
+        DrawCustomDrinkPrompt(scale);
+    }
+
+    private void DrawCustomDrinkPrompt(float scale)
+    {
+        if (openCustomDrink)
+        {
+            openCustomDrink = false;
+            ImGui.OpenPopup(CustomDrinkPopup);
+        }
+
+        if (!ImGui.BeginPopupModal(CustomDrinkPopup, ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            return;
+        }
+
+        ImGui.TextUnformatted("What do you call this drink?");
+        if (ImGui.IsWindowAppearing())
+        {
+            ImGui.SetKeyboardFocusHere();
+        }
+
+        ImGui.SetNextItemWidth(260f * scale);
+        var submitted = ImGui.InputTextWithHint("##customName", "Drink name", ref customDrinkName, MaximumCustomNameLength, ImGuiInputTextFlags.EnterReturnsTrue);
+        var name = customDrinkName.Trim();
+        using (DisabledWhen(name.Length == 0))
+        {
+            submitted |= ImGui.Button("Serve");
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button("Cancel"))
+        {
+            ImGui.CloseCurrentPopup();
+        }
+
+        if (submitted && name.Length > 0)
+        {
+            sounds.Play(SoundEffect.ServeDrink);
+            serve(DrinkJudge.Custom(name));
+            EmptyGlass();
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.EndPopup();
     }
 
     private void DrawFamilyTally(float scale)
@@ -1085,6 +1144,10 @@ public sealed class BarWindow : Window
 
         verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, garnishRecord?.IconId ?? NoIcon, method, onIce, glass, IngredientName);
         match = verdict.Kind == VerdictKind.Perfect ? verdict.Recipe : null;
+        if (match != null)
+        {
+            sounds.Play(SoundEffect.Victory);
+        }
     }
 
     private string IngredientName(uint iconId)

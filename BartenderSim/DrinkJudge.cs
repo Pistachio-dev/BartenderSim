@@ -7,9 +7,10 @@ public enum VerdictKind
     ForgotIce,
     PersonalTouch,
     Unknown,
+    Custom,
 }
 
-public sealed record DrinkVerdict(VerdictKind Kind, RecipeEntry? Recipe, string Fault, string Advice);
+public sealed record DrinkVerdict(VerdictKind Kind, RecipeEntry? Recipe, string Fault, string Advice, string CustomName = "");
 
 public static class DrinkJudge
 {
@@ -65,8 +66,18 @@ public static class DrinkJudge
         return new DrinkVerdict(VerdictKind.Perfect, closest, string.Empty, string.Empty);
     }
 
+    public static DrinkVerdict Custom(string name)
+    {
+        return new DrinkVerdict(VerdictKind.Custom, null, string.Empty, string.Empty, name);
+    }
+
     public static string ChatLine(string bartender, DrinkVerdict verdict)
     {
+        if (verdict.Kind == VerdictKind.Custom)
+        {
+            return $"{bartender} mixes {WithArticle(verdict.CustomName)}, an original creation!";
+        }
+
         if (verdict.Recipe == null)
         {
             return $"{bartender} mixes something nobody has a name for.";

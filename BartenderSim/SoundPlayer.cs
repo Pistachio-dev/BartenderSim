@@ -17,6 +17,9 @@ public enum SoundEffect
     BottlePick,
     Grab,
     Plop,
+    Victory,
+    ThrowDrink,
+    ServeDrink,
 }
 
 public sealed class SoundPlayer : IDisposable
@@ -38,6 +41,9 @@ public sealed class SoundPlayer : IDisposable
         ["bottle_pick"],
         ["grab"],
         ["plop"],
+        ["victory_fanfare"],
+        ["throw_drink"],
+        ["serve_drink"],
     ];
 
     private readonly float[][][] clips;
