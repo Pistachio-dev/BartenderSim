@@ -172,27 +172,6 @@ def stir():
     return finish(room(result * swell, 0.15), -5)
 
 
-def shaker():
-    length = 2.0
-    result = np.zeros(int(length * RATE))
-    shakes_per_second = 6.5
-    impact_time = 0.04
-    index = 0
-    while impact_time < length - 0.25:
-        loudness = (1.0 if index % 2 == 0 else 0.75) * rng.uniform(0.85, 1.0)
-        tin = ring([880, 2130, 3720, 5310], [1.0, 0.6, 0.35, 0.2], [0.06, 0.04, 0.03, 0.02], 0.25, 0.004)
-        place(result, tin * loudness * 0.6, impact_time)
-        for _ in range(18):
-            grain = glass_hit(rng.uniform(2200, 5200), 0.08, rng.uniform(0.05, 0.25), 0.05)
-            place(result, grain * loudness, impact_time + abs(rng.normal(0, 0.012)))
-        rattle = band(noise(0.09), 1500, 7000) * np.exp(-seconds(0.09) / 0.025)
-        place(result, rattle * loudness * 0.9, impact_time)
-        impact_time += 1 / (2 * shakes_per_second) * rng.uniform(0.93, 1.07)
-        index += 1
-    swell = np.minimum(1, seconds(length) / 0.05) * np.minimum(1, (length - seconds(length)) / 0.2)
-    return finish(room(result * swell, 0.12), -4)
-
-
 def ice_clink():
     length = 1.0
     result = np.zeros(int(length * RATE))
@@ -216,7 +195,6 @@ sounds = {
     "chop": chop(),
     "herb": herb(),
     "stir": stir(),
-    "shake": shaker(),
     "ice_clink": ice_clink(),
 }
 
