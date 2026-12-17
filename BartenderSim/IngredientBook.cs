@@ -65,7 +65,7 @@ public sealed class IngredientBook
         return next;
     }
 
-    public void AddCustom(uint iconId, string name, string tagText, string imagePath)
+    public void AddCustom(uint iconId, string name, string tagText, IngredientType type, string imagePath)
     {
         var trimmed = name.Trim();
         configuration.Ingredients[iconId] = new IngredientEntry
@@ -73,6 +73,7 @@ public sealed class IngredientBook
             Name = trimmed.Length > 0 ? trimmed : $"{CustomCategory} {iconId - FirstCustomId + 1}",
             Tags = ParseTags(tagText),
             CustomImage = Path.GetFileName(imagePath),
+            Type = type,
         };
         Reload();
     }
@@ -113,8 +114,15 @@ public sealed class IngredientBook
         Save();
     }
 
+    public void SetType(IngredientRecord record, IngredientType type)
+    {
+        record.Entry.Type = type;
+        Save();
+    }
+
     public void ResetToDefaults(IngredientRecord record, int numberInCategory)
     {
+        record.Entry.Type = IngredientType.Default;
         var defaults = CreateDefault(record.Category, numberInCategory, record.HeaderIconId);
         Update(record, defaults.Name, string.Join(", ", defaults.Tags));
     }

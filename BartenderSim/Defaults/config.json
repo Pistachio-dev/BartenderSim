@@ -10,7 +10,8 @@
         "spice",
         "fresh"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 0
     },
     "25010": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -20,7 +21,8 @@
         "herb",
         "fresh"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 0
     },
     "25057": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -29,7 +31,8 @@
         "processed",
         "creamy"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "25106": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -38,7 +41,8 @@
         "liquor",
         "strong"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "25107": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -48,7 +52,8 @@
         "wine",
         "sweet"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "25108": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -57,7 +62,8 @@
         "seasoning",
         "sweet"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 0
     },
     "25303": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -67,7 +73,8 @@
         "juice",
         "sweet"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "25305": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -77,7 +84,8 @@
         "citrus",
         "fresh"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 2
     },
     "25310": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -87,7 +95,8 @@
         "juice",
         "sweet"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "25316": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -96,7 +105,8 @@
         "fruit",
         "creamy"
       ],
-      "CustomImage": null
+      "CustomImage": null,
+      "Type": 1
     },
     "1000012": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -105,7 +115,8 @@
         "strong",
         "liquor"
       ],
-      "CustomImage": "ingredient-1000012-639329422261638794.png"
+      "CustomImage": "ingredient-1000012-639329422261638794.png",
+      "Type": 1
     },
     "1000003": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -113,7 +124,8 @@
       "Tags": [
         "sweet"
       ],
-      "CustomImage": "ingredient-1000003-639328498303471784.png"
+      "CustomImage": "ingredient-1000003-639328498303471784.png",
+      "Type": 0
     },
     "1000004": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -122,7 +134,8 @@
         "liquor",
         "strong"
       ],
-      "CustomImage": "ingredient-1000004-17973441306023395.png"
+      "CustomImage": "ingredient-1000004-17973441306023395.png",
+      "Type": 1
     },
     "1000005": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -131,7 +144,8 @@
         "liquor",
         "strong"
       ],
-      "CustomImage": "ingredient-1000005-17973441306045088.png"
+      "CustomImage": "ingredient-1000005-17973441306045088.png",
+      "Type": 1
     },
     "1000006": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -140,7 +154,8 @@
         "liquor",
         "strong"
       ],
-      "CustomImage": "ingredient-1000006-17973441306059788.png"
+      "CustomImage": "ingredient-1000006-17973441306059788.png",
+      "Type": 1
     },
     "1000007": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -149,7 +164,8 @@
         "liquor",
         "bitter"
       ],
-      "CustomImage": "ingredient-1000007-17973441306073859.png"
+      "CustomImage": "ingredient-1000007-17973441306073859.png",
+      "Type": 1
     },
     "1000008": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -159,7 +175,8 @@
         "orange",
         "sweet"
       ],
-      "CustomImage": "ingredient-1000008-17973441306087369.png"
+      "CustomImage": "ingredient-1000008-17973441306087369.png",
+      "Type": 1
     },
     "1000009": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -168,7 +185,8 @@
         "bitters",
         "bitter"
       ],
-      "CustomImage": "ingredient-1000009-17973441306101142.png"
+      "CustomImage": "ingredient-1000009-17973441306101142.png",
+      "Type": 1
     },
     "1000010": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -177,7 +195,8 @@
         "mixer",
         "fresh"
       ],
-      "CustomImage": "ingredient-1000010-17973441306116492.png"
+      "CustomImage": "ingredient-1000010-17973441306116492.png",
+      "Type": 1
     },
     "1000011": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
@@ -186,7 +205,8 @@
         "mixer",
         "fresh"
       ],
-      "CustomImage": "ingredient-1000011-17973441306129491.png"
+      "CustomImage": "ingredient-1000011-17973441306129491.png",
+      "Type": 1
     }
   },
   "Recipes": [

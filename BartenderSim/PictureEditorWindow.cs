@@ -53,6 +53,7 @@ public sealed class PictureEditorWindow : Window, IDisposable
     private bool useBackground = true;
     private string name = string.Empty;
     private string tags = string.Empty;
+    private IngredientType type = IngredientType.Default;
     private string status = string.Empty;
     private bool statusIsProblem;
     private DragMode dragMode;
@@ -91,6 +92,7 @@ public sealed class PictureEditorWindow : Window, IDisposable
         useBackground = true;
         name = string.Empty;
         tags = "custom";
+        type = IngredientType.Default;
         StartOver();
     }
 
@@ -326,6 +328,19 @@ public sealed class PictureEditorWindow : Window, IDisposable
             ImGui.InputTextWithHint("Name", "Ingredient name", ref name, MaximumNameLength);
             ImGui.SetNextItemWidth(240f * scale);
             ImGui.InputTextWithHint("Tags", "fruit, sweet", ref tags, MaximumTagLength);
+            ImGui.SetNextItemWidth(240f * scale);
+            if (ImGui.BeginCombo("Type", BarMenu.Label(type)))
+            {
+                for (var option = IngredientType.Default; option <= IngredientType.Chopped; option++)
+                {
+                    if (ImGui.Selectable(BarMenu.Label(option), type == option))
+                    {
+                        type = option;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + (300f * scale));
             ImGui.TextColored(Muted, "A flavor tag (sweet, fresh, bitter, creamy or strong) sets its color and filter in Neon Tap.");
             ImGui.PopTextWrapPos();
@@ -505,7 +520,7 @@ public sealed class PictureEditorWindow : Window, IDisposable
         }
         else
         {
-            book.AddCustom(savingId, name, tags, finished.Result);
+            book.AddCustom(savingId, name, tags, type, finished.Result);
         }
 
         IsOpen = false;

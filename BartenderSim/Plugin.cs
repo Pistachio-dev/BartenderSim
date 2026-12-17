@@ -17,13 +17,15 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PictureEditorWindow pictureEditor;
     private readonly RecipesWindow recipesWindow;
     private readonly IChatGui chatGui;
+    private readonly SoundPlayer sounds;
 
     public Plugin(
         IDalamudPluginInterface pluginInterface,
         ICommandManager commandManager,
         ITextureProvider textureProvider,
         ITextureReadbackProvider textureReadback,
-        IChatGui chatGui)
+        IChatGui chatGui,
+        IPluginLog log)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
@@ -31,6 +33,7 @@ public sealed class Plugin : IDalamudPlugin
 
         var spriteDirectory = Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sprites");
         DefaultData.InstallIfMissing(pluginInterface);
+        sounds = new SoundPlayer(Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sounds"), log);
         var configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         var book = new IngredientBook(pluginInterface, configuration, textureProvider);
         var recipeBook = new RecipeBook(pluginInterface, configuration, textureProvider);
@@ -40,7 +43,7 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.AddWindow(ingredients);
         recipesWindow = new RecipesWindow(book, recipeBook, pictureEditor);
         windowSystem.AddWindow(recipesWindow);
-        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle);
+        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, sounds);
         windowSystem.AddWindow(bar);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -57,6 +60,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         pluginInterface.UiBuilder.OpenMainUi -= bar.Toggle;
         pictureEditor.Dispose();
+        sounds.Dispose();
         windowSystem.RemoveAllWindows();
         commandManager.RemoveHandler(CommandName);
     }

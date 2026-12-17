@@ -44,6 +44,7 @@ public sealed class BarWindow : Window
     private readonly Action<string> serve;
     private readonly Action toggleIngredients;
     private readonly Action toggleRecipes;
+    private readonly SoundPlayer sounds;
     private readonly IngredientBook book;
     private readonly RecipeBook recipes;
     private readonly List<IngredientRecord> glassContents = new(BarMenu.MaximumPortions);
@@ -67,7 +68,7 @@ public sealed class BarWindow : Window
     private int familyFilter = AllFamilies;
     private int page;
 
-    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<string> serve, Action toggleIngredients, Action toggleRecipes)
+    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<string> serve, Action toggleIngredients, Action toggleRecipes, SoundPlayer sounds)
         : base("Neon Tap###BartenderSimBar")
     {
         this.textureProvider = textureProvider;
@@ -77,6 +78,7 @@ public sealed class BarWindow : Window
         this.serve = serve;
         this.toggleIngredients = toggleIngredients;
         this.toggleRecipes = toggleRecipes;
+        this.sounds = sounds;
         Size = new Vector2(1000, 650);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints
@@ -209,6 +211,11 @@ public sealed class BarWindow : Window
 
         if (ImGui.Checkbox("On ice", ref onIce))
         {
+            if (onIce)
+            {
+                sounds.Play(SoundEffect.IceClink);
+            }
+
             ClearResult();
         }
 
@@ -221,6 +228,7 @@ public sealed class BarWindow : Window
                 if (ImGui.Selectable(BarMenu.Label(value), garnish == value))
                 {
                     garnish = value;
+                    PlayGarnishSound(value);
                     ClearResult();
                 }
             }
@@ -351,6 +359,7 @@ public sealed class BarWindow : Window
         {
             draggedIcon = item.IconId;
             draggedRecord = item;
+            sounds.Play(item.Entry.Type == IngredientType.Bottled ? SoundEffect.BottlePick : SoundEffect.Grab);
         }
 
         if (draggedIcon == item.IconId && ImGui.IsItemDeactivated())
@@ -571,7 +580,29 @@ public sealed class BarWindow : Window
         }
 
         glassContents.Add(item);
+        PlayAddedSound(item.Entry.Type);
         ClearResult();
+    }
+
+    private void PlayAddedSound(IngredientType type)
+    {
+        sounds.Play(type == IngredientType.Bottled ? SoundEffect.Pour : SoundEffect.Plop);
+    }
+
+    private void PlayGarnishSound(Garnish value)
+    {
+        if (value == Garnish.LemonTwist)
+        {
+            sounds.Play(SoundEffect.Chop);
+        }
+        else if (value == Garnish.Mint)
+        {
+            sounds.Play(SoundEffect.Herb);
+        }
+        else if (value == Garnish.Cherry)
+        {
+            sounds.Play(SoundEffect.Grab);
+        }
     }
 
     private void RemoveFromGlass(uint iconId)
@@ -670,6 +701,7 @@ public sealed class BarWindow : Window
             if (ImGui.InvisibleButton("##glass", size))
             {
                 glass = value;
+                sounds.Play(SoundEffect.GlassClink);
                 ClearResult();
             }
 
@@ -751,6 +783,7 @@ public sealed class BarWindow : Window
                 if (ImGui.Button("Mix", new Vector2(-1, 0)))
                 {
                     mixStartTime = ImGui.GetTime();
+                    sounds.Play(method == MixMethod.Shake ? SoundEffect.Shake : SoundEffect.Stir);
                 }
             }
 

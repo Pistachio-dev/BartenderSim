@@ -107,7 +107,7 @@ public sealed class IngredientsWindow : Window
             | ImGuiTableFlags.Resizable
             | ImGuiTableFlags.SizingStretchProp;
 
-        if (!ImGui.BeginTable("##ingredients", 5, flags, ImGui.GetContentRegionAvail()))
+        if (!ImGui.BeginTable("##ingredients", 6, flags, ImGui.GetContentRegionAvail()))
         {
             return;
         }
@@ -117,6 +117,7 @@ public sealed class IngredientsWindow : Window
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch, 1.2f);
         ImGui.TableSetupColumn("Tags", ImGuiTableColumnFlags.WidthStretch, 1.6f);
         ImGui.TableSetupColumn("Flavor", ImGuiTableColumnFlags.WidthFixed, 90f * scale);
+        ImGui.TableSetupColumn("Type", ImGuiTableColumnFlags.WidthFixed, 110f * scale);
         ImGui.TableSetupColumn(string.Empty, ImGuiTableColumnFlags.WidthFixed, (ImGui.GetFrameHeight() * 2f) + ImGui.GetStyle().ItemSpacing.X);
         ImGui.TableHeadersRow();
 
@@ -192,9 +193,37 @@ public sealed class IngredientsWindow : Window
 
         ImGui.TableNextColumn();
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + inputOffset);
+        DrawTypeCombo(record);
+
+        ImGui.TableNextColumn();
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + inputOffset);
         DrawRowActions(record);
 
         ImGui.PopID();
+    }
+
+    private void DrawTypeCombo(IngredientRecord record)
+    {
+        ImGui.SetNextItemWidth(-1);
+        if (!ImGui.BeginCombo("##type", BarMenu.Label(record.Entry.Type)))
+        {
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip("Bottled ingredients pour, chopped ones are cut on the board, the rest are just dropped in.");
+            }
+
+            return;
+        }
+
+        for (var type = IngredientType.Default; type <= IngredientType.Chopped; type++)
+        {
+            if (ImGui.Selectable(BarMenu.Label(type), record.Entry.Type == type))
+            {
+                book.SetType(record, type);
+            }
+        }
+
+        ImGui.EndCombo();
     }
 
     private void DrawRowActions(IngredientRecord record)

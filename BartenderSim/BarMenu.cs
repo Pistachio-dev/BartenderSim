@@ -80,6 +80,16 @@ public static class BarMenu
         return family == NoFamily ? OtherColor : Ingredients[family].Color;
     }
 
+    public static string Label(IngredientType type)
+    {
+        return type switch
+        {
+            IngredientType.Bottled => "Bottled",
+            IngredientType.Chopped => "Chopped",
+            _ => "Default",
+        };
+    }
+
     public static string Label(MixMethod method)
     {
         return method switch
