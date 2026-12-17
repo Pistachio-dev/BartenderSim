@@ -10,6 +10,7 @@ public sealed class BarWindow : Window
 {
     private const float StationWidth = 360f;
     private const float PreviewWidth = 220f;
+    private const float TabletWidth = 380f;
     private const float GlassChoiceSize = 56f;
     private const double MixSeconds = 1.2;
     private const double RevealSeconds = 0.6;
@@ -21,6 +22,14 @@ public sealed class BarWindow : Window
     private const uint NoIcon = 0;
     private const int AllFamilies = -2;
     private const float TabletIconSize = 24f;
+    private const float FilterGap = 4f;
+    private const float FilterPaddingY = 2f;
+
+    private static readonly int[][] FilterRows =
+    [
+        [AllFamilies, 0, 1, 2],
+        [3, 4, BarMenu.NoFamily],
+    ];
 
     private static readonly Vector4 Night = new(0.06f, 0.05f, 0.1f, 0.97f);
     private static readonly Vector4 Panel = new(0.1f, 0.08f, 0.16f, 1f);
@@ -115,7 +124,9 @@ public sealed class BarWindow : Window
             toggleRecipes();
         }
 
-        if (ImGui.BeginChild("##station", new Vector2(StationWidth * scale, 0), true))
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var stationWidth = MathF.Max(StationWidth * scale, ImGui.GetContentRegionAvail().X - ((PreviewWidth + TabletWidth) * scale) - (spacing * 2f));
+        if (ImGui.BeginChild("##station", new Vector2(stationWidth, 0), true))
         {
             DrawStation(scale);
         }
@@ -149,10 +160,24 @@ public sealed class BarWindow : Window
             + (style.ItemSpacing.Y * 4f)
             + (style.WindowPadding.Y * 2f);
 
-        var pantryHeight = MathF.Max(PantryCellSize * scale * 2f, ImGui.GetContentRegionAvail().Y - preparationHeight - style.ItemSpacing.Y);
-        if (ImGui.BeginChild("##pantry", new Vector2(0, pantryHeight), true))
+        var filterRowHeight = ImGui.GetFontSize() + (FilterPaddingY * scale * 2f) + style.ItemSpacing.Y;
+        var fixedHeight = ImGui.GetTextLineHeightWithSpacing()
+            + (filterRowHeight * FilterRows.Length)
+            + style.ItemSpacing.Y
+            + ImGui.GetFrameHeight()
+            + (style.WindowPadding.Y * 2f);
+
+        var gap = style.ItemSpacing.X * 0.5f;
+        var gridWidth = ImGui.GetContentRegionAvail().X - (style.WindowPadding.X * 2f);
+        var columns = Math.Max(1, (int)((gridWidth + gap) / ((PantryCellSize * scale) + gap)));
+        var cell = ((gridWidth + gap) / columns) - gap;
+        var room = ImGui.GetContentRegionAvail().Y - preparationHeight - style.ItemSpacing.Y - fixedHeight;
+        var rows = Math.Max(2, (int)((room + gap) / (cell + gap)));
+        var pantryHeight = fixedHeight + (rows * (cell + gap));
+        const ImGuiWindowFlags PantryFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
+        if (ImGui.BeginChild("##pantry", new Vector2(0, pantryHeight), true, PantryFlags))
         {
-            DrawPantry(scale);
+            DrawPantry(columns, rows, cell, gap, scale);
         }
 
         ImGui.EndChild();
@@ -207,7 +232,7 @@ public sealed class BarWindow : Window
         DrawGlassChoices(scale);
     }
 
-    private void DrawPantry(float scale)
+    private void DrawPantry(int columns, int rows, float cell, float gap, float scale)
     {
         EnsurePantry();
 
@@ -217,18 +242,12 @@ public sealed class BarWindow : Window
         DrawFamilyFilters(scale);
         ImGui.Spacing();
 
-        var cell = PantryCellSize * scale;
-        var gap = ImGui.GetStyle().ItemSpacing.X * 0.5f;
-        var pagerHeight = ImGui.GetFrameHeightWithSpacing();
-        var available = ImGui.GetContentRegionAvail();
-        var columns = Math.Max(1, (int)((available.X + gap) / (cell + gap)));
-        var rows = Math.Max(1, (int)((available.Y - pagerHeight + gap) / (cell + gap)));
         var pageSize = columns * rows;
         var pageCount = Math.Max(1, (shownItems.Length + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 0, pageCount - 1);
 
         var gridStart = ImGui.GetCursorScreenPos();
-        var gridSize = new Vector2(available.X, rows * (cell + gap));
+        var gridSize = new Vector2(ImGui.GetContentRegionAvail().X, rows * (cell + gap));
         var first = page * pageSize;
         var last = Math.Min(first + pageSize, shownItems.Length);
         for (var index = first; index < last; index++)
@@ -257,27 +276,51 @@ public sealed class BarWindow : Window
 
     private void DrawFamilyFilters(float scale)
     {
-        DrawFilterButton(AllFamilies, "All", Cyan, scale);
-        for (var family = 0; family < BarMenu.Ingredients.Length; family++)
+        var gap = FilterGap * scale;
+        var width = ImGui.GetContentRegionAvail().X;
+        foreach (var row in FilterRows)
         {
-            ImGui.SameLine(0f, 4f * scale);
-            var ingredient = BarMenu.Ingredients[family];
-            DrawFilterButton(family, ingredient.Name, ingredient.Color, scale);
-            if (ImGui.IsItemHovered())
+            var buttonWidth = (width - (gap * (row.Length - 1))) / row.Length;
+            for (var index = 0; index < row.Length; index++)
             {
-                ImGui.SetTooltip($"{ingredient.Name}: {ingredient.Flavor}");
-            }
-        }
+                if (index > 0)
+                {
+                    ImGui.SameLine(0f, gap);
+                }
 
-        ImGui.SameLine(0f, 4f * scale);
-        DrawFilterButton(BarMenu.NoFamily, "Other", BarMenu.OtherColor, scale);
-        if (ImGui.IsItemHovered())
-        {
-            ImGui.SetTooltip("Ingredients without a flavor tag");
+                DrawFamilyFilter(row[index], buttonWidth, scale);
+            }
         }
     }
 
-    private void DrawFilterButton(int family, string label, Vector4 color, float scale)
+    private void DrawFamilyFilter(int family, float width, float scale)
+    {
+        if (family == AllFamilies)
+        {
+            DrawFilterButton(family, "All", Cyan, width, scale);
+            return;
+        }
+
+        if (family == BarMenu.NoFamily)
+        {
+            DrawFilterButton(family, "Other", BarMenu.OtherColor, width, scale);
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip("Ingredients without a flavor tag");
+            }
+
+            return;
+        }
+
+        var ingredient = BarMenu.Ingredients[family];
+        DrawFilterButton(family, ingredient.Name, ingredient.Color, width, scale);
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip($"{ingredient.Name}: {ingredient.Flavor}");
+        }
+    }
+
+    private void DrawFilterButton(int family, string label, Vector4 color, float width, float scale)
     {
         var selected = familyFilter == family;
         var fill = selected ? color * new Vector4(0.75f, 0.75f, 0.75f, 1f) : new Vector4(1f, 1f, 1f, 0.06f);
@@ -286,8 +329,8 @@ public sealed class BarWindow : Window
         ImGui.PushStyleColor(ImGuiCol.Button, fill);
         ImGui.PushStyleColor(ImGuiCol.ButtonHovered, color * new Vector4(1f, 1f, 1f, 0.55f));
         ImGui.PushStyleColor(ImGuiCol.Text, text);
-        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(6f * scale, 2f * scale));
-        if (ImGui.Button(label))
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(6f * scale, FilterPaddingY * scale));
+        if (ImGui.Button(label, new Vector2(width, 0f)))
         {
             SetFilter(family);
         }
