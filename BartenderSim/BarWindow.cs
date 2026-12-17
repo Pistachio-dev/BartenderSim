@@ -3,12 +3,15 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility;
 
 namespace BartenderSim;
 
 public sealed class BarWindow : Window
 {
     private const float StationWidth = 360f;
+    private const string KofiLabel = "Support me on Ko-fi";
+    private const string KofiUrl = "https://ko-fi.com/pistachiodev";
     private const float PreviewWidth = 220f;
     private const float TabletWidth = 380f;
     private const float GlassChoiceSize = 56f;
@@ -130,6 +133,8 @@ public sealed class BarWindow : Window
             toggleRecipes();
         }
 
+        DrawKofiButton();
+
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var stationWidth = MathF.Max(StationWidth * scale, ImGui.GetContentRegionAvail().X - ((PreviewWidth + TabletWidth) * scale) - (spacing * 2f));
         if (ImGui.BeginChild("##station", new Vector2(stationWidth, 0), true))
@@ -231,6 +236,26 @@ public sealed class BarWindow : Window
 
         ImGui.TextColored(Neon, "GLASS");
         DrawGlassChoices(scale);
+    }
+
+    private static void DrawKofiButton()
+    {
+        var width = ImGui.CalcTextSize(KofiLabel).X + (ImGui.GetStyle().FramePadding.X * 2f);
+        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetWindowContentRegionMax().X - width));
+        ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(1f, 0.37f, 0.36f, 0.85f));
+        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(1f, 0.47f, 0.46f, 1f));
+        ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0.9f, 0.3f, 0.3f, 1f));
+        ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(1f, 1f, 1f, 1f));
+        if (ImGui.Button(KofiLabel))
+        {
+            Util.OpenLink(KofiUrl);
+        }
+
+        ImGui.PopStyleColor(4);
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip(KofiUrl);
+        }
     }
 
     private void DrawGarnishSlot(float rowStart, float scale)
