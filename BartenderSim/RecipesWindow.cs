@@ -15,6 +15,7 @@ public sealed class RecipesWindow : Window
     private const int MaximumNotesLength = 512;
     private const int MaximumSearchLength = 64;
     private const string AddIngredientPopup = "Add ingredients###BartenderSimRecipeIngredients";
+    private const string GarnishPopup = "Choose a garnish###BartenderSimRecipeGarnish";
     private const string DeleteRecipePopup = "Delete recipe?###BartenderSimDeleteRecipe";
 
     private static readonly Vector4 Muted = new(0.62f, 0.62f, 0.66f, 1f);
@@ -27,6 +28,7 @@ public sealed class RecipesWindow : Window
     private RecipeEntry? selected;
     private RecipeEntry? pendingDelete;
     private bool openPicker;
+    private bool openGarnishPicker;
     private string pickerSearch = string.Empty;
 
     public RecipesWindow(IngredientBook ingredients, RecipeBook recipes, PictureEditorWindow pictureEditor)
@@ -179,6 +181,58 @@ public sealed class RecipesWindow : Window
         DrawPreparation(recipe, scale);
         ImGui.Separator();
         DrawIngredients(recipe, scale);
+        ImGui.Separator();
+        DrawGarnish(recipe, scale);
+    }
+
+    private void DrawGarnish(RecipeEntry recipe, float scale)
+    {
+        ImGui.TextUnformatted("Garnish");
+        ImGui.SameLine();
+        if (ImGui.Button("Choose a garnish..."))
+        {
+            openGarnishPicker = true;
+        }
+
+        if (recipe.GarnishIngredient == 0)
+        {
+            ImGui.TextColored(Muted, "No garnish. The drink is served with an empty garnish slot.");
+            return;
+        }
+
+        var iconSize = new Vector2(RowIconSize * scale);
+        var textOffset = (iconSize.Y - ImGui.GetFrameHeight()) * 0.5f;
+        var rowStart = ImGui.GetCursorPosY();
+        var record = ingredients.Find(recipe.GarnishIngredient);
+        if (record != null)
+        {
+            ImGui.Image(ingredients.Texture(record).GetWrapOrEmpty().Handle, iconSize);
+        }
+        else
+        {
+            ImGui.Dummy(iconSize);
+        }
+
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart + textOffset + ImGui.GetStyle().FramePadding.Y);
+        if (record != null)
+        {
+            ImGui.TextColored(BarMenu.FamilyColor(record.Family), record.Entry.Name);
+        }
+        else
+        {
+            ImGui.TextColored(Problem, $"Missing ingredient ({recipe.GarnishIngredient})");
+        }
+
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart + textOffset);
+        if (ImGui.Button("Remove##garnish"))
+        {
+            recipe.GarnishIngredient = 0;
+            recipes.Save();
+        }
+
+        ImGui.SetCursorPosY(rowStart + iconSize.Y + ImGui.GetStyle().ItemSpacing.Y);
     }
 
     private void DrawPicture(RecipeEntry recipe, float scale)
@@ -242,8 +296,6 @@ public sealed class RecipesWindow : Window
             recipes.Save();
         }
 
-        DrawGarnishChoice(recipe, scale);
-
         ImGui.SameLine(0f, 20f * scale);
         ImGui.SetNextItemWidth(160f * scale);
         if (ImGui.BeginCombo("Glass", BarMenu.Label(recipe.Glass)))
@@ -259,46 +311,6 @@ public sealed class RecipesWindow : Window
 
             ImGui.EndCombo();
         }
-    }
-
-    private void DrawGarnishChoice(RecipeEntry recipe, float scale)
-    {
-        var current = GarnishName(recipe.GarnishIngredient);
-        ImGui.SetNextItemWidth(200f * scale);
-        if (!ImGui.BeginCombo("Garnish", current))
-        {
-            return;
-        }
-
-        if (ImGui.Selectable("No garnish", recipe.GarnishIngredient == 0))
-        {
-            recipe.GarnishIngredient = 0;
-            recipes.Save();
-        }
-
-        foreach (var record in ingredients.Records)
-        {
-            ImGui.PushID((int)record.IconId);
-            if (ImGui.Selectable(record.Entry.Name, recipe.GarnishIngredient == record.IconId))
-            {
-                recipe.GarnishIngredient = record.IconId;
-                recipes.Save();
-            }
-
-            ImGui.PopID();
-        }
-
-        ImGui.EndCombo();
-    }
-
-    private string GarnishName(uint iconId)
-    {
-        if (iconId == 0)
-        {
-            return "No garnish";
-        }
-
-        return ingredients.Find(iconId)?.Entry.Name ?? $"Missing ingredient ({iconId})";
     }
 
     private void DrawIngredients(RecipeEntry recipe, float scale)
@@ -381,14 +393,20 @@ public sealed class RecipesWindow : Window
 
     private void DrawIngredientPicker(float scale)
     {
-        if (openPicker)
+        DrawPicker(AddIngredientPopup, ref openPicker, false, "Click to add a portion, right-click to take one away.", scale);
+        DrawPicker(GarnishPopup, ref openGarnishPicker, true, "Click an ingredient to use it as the garnish.", scale);
+    }
+
+    private void DrawPicker(string popupId, ref bool open, bool garnish, string hint, float scale)
+    {
+        if (open)
         {
-            openPicker = false;
-            ImGui.OpenPopup(AddIngredientPopup);
+            open = false;
+            ImGui.OpenPopup(popupId);
         }
 
         ImGui.SetNextWindowSize(new Vector2(640f * scale, 460f * scale), ImGuiCond.Appearing);
-        if (!ImGui.BeginPopupModal(AddIngredientPopup))
+        if (!ImGui.BeginPopupModal(popupId))
         {
             return;
         }
@@ -397,12 +415,18 @@ public sealed class RecipesWindow : Window
         ImGui.SetNextItemWidth(240f * scale);
         ImGui.InputTextWithHint("##pickerSearch", "Search names and tags", ref pickerSearch, MaximumSearchLength);
         ImGui.SameLine();
-        ImGui.TextColored(Muted, "Click to add a portion, right-click to take one away.");
+        ImGui.TextColored(Muted, hint);
 
         var gridHeight = ImGui.GetContentRegionAvail().Y - ImGui.GetFrameHeightWithSpacing();
+        var chosen = false;
         if (ImGui.BeginChild("##pickerGrid", new Vector2(0, gridHeight), true) && recipe != null)
         {
-            DrawPickerGrid(recipe, scale);
+            chosen = DrawPickerGrid(recipe, garnish, scale);
+        }
+
+        if (chosen)
+        {
+            ImGui.CloseCurrentPopup();
         }
 
         ImGui.EndChild();
@@ -414,8 +438,9 @@ public sealed class RecipesWindow : Window
         ImGui.EndPopup();
     }
 
-    private void DrawPickerGrid(RecipeEntry recipe, float scale)
+    private bool DrawPickerGrid(RecipeEntry recipe, bool garnish, float scale)
     {
+        var chosen = false;
         var cell = new Vector2(PickerIconSize * scale);
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var columns = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + spacing) / (cell.X + spacing)));
@@ -441,8 +466,12 @@ public sealed class RecipesWindow : Window
             var drawList = ImGui.GetWindowDrawList();
             drawList.AddImage(ingredients.Texture(record).GetWrapOrEmpty().Handle, topLeft, topLeft + cell);
 
-            var count = recipe.CountOf(record.IconId);
-            if (count > 0)
+            var count = garnish ? (recipe.GarnishIngredient == record.IconId ? 1 : 0) : recipe.CountOf(record.IconId);
+            if (garnish && count > 0)
+            {
+                drawList.AddRect(topLeft, topLeft + cell, ImGui.ColorConvertFloat4ToU32(BarMenu.FamilyColor(record.Family)), 4f * scale, ImDrawFlags.None, 2f * scale);
+            }
+            else if (count > 0)
             {
                 drawList.AddRect(topLeft, topLeft + cell, ImGui.ColorConvertFloat4ToU32(BarMenu.FamilyColor(record.Family)), 4f * scale, ImDrawFlags.None, 2f * scale);
                 var label = $"x{count}";
@@ -455,7 +484,16 @@ public sealed class RecipesWindow : Window
             if (ImGui.IsItemHovered())
             {
                 ImGui.SetTooltip($"{record.Entry.Name}\n{record.TagText}");
-                if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
+                if (garnish)
+                {
+                    if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
+                    {
+                        recipe.GarnishIngredient = record.IconId;
+                        recipes.Save();
+                        chosen = true;
+                    }
+                }
+                else if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
                 {
                     ChangeCount(recipe, record.IconId, 1);
                 }
@@ -472,6 +510,8 @@ public sealed class RecipesWindow : Window
         {
             ImGui.TextColored(Muted, "No ingredients match that search.");
         }
+
+        return chosen;
     }
 
     private void ChangeCount(RecipeEntry recipe, uint iconId, int change)
