@@ -92,41 +92,11 @@ def glass_hit(fundamental, length=1.3, strength=1.0, decay=1.0):
     return strength * (body + hit) * taper
 
 
-def glass_clink(fundamental, second=None):
-    length = 1.8
-    result = np.zeros(int(length * RATE))
-    place(result, glass_hit(fundamental, 1.7, 1.0, 0.6), 0)
-    if second is not None:
-        place(result, glass_hit(second, 1.6, 0.45, 0.5), 0.085)
-    return finish(room(result), -3)
-
-
 def bubble(frequency, length=0.03):
     time = seconds(length)
     rise = frequency * (1 + 1.8 * time / length)
     phase = 2 * np.pi * np.cumsum(rise) / RATE
     return np.sin(phase) * np.exp(-time / (length / 4))
-
-
-def pour(length, start_pitch, end_pitch, density):
-    time = seconds(length)
-    stream = noise(length)
-    wobble = lowpass(rng.standard_normal(len(time)), 12, 2)
-    wobble /= np.max(np.abs(wobble))
-    flutter = 0.8 + 0.2 * wobble
-    resonance = np.zeros_like(time)
-    for low, high in ((400, 900), (900, 1800), (1800, 3600)):
-        resonance += band(stream, low, high)
-    filling = band(stream, 700, 1600) * (time / length)
-    result = 0.3 * resonance * flutter + 0.25 * filling
-    count = int(density * length)
-    for _ in range(count):
-        start = rng.uniform(0, length - 0.05)
-        progress = start / length
-        pitch = start_pitch + (end_pitch - start_pitch) * progress
-        place(result, bubble(pitch * rng.uniform(0.75, 1.3), rng.uniform(0.015, 0.04)) * rng.uniform(0.3, 1.0), start)
-    swell = np.minimum(1, time / 0.08) * np.minimum(1, (length - time) / 0.25)
-    return finish(room(result * swell, 0.18), -4)
 
 
 def chop():
@@ -155,47 +125,10 @@ def herb():
     return finish(room(result, 0.08), -12)
 
 
-def stir():
-    length = 2.2
-    time = seconds(length)
-    turns_per_second = 2.2
-    swirl = 0.5 - 0.5 * np.cos(2 * np.pi * turns_per_second * time)
-    liquid = band(noise(length), 300, 2200) * (0.25 + 0.75 * swirl)
-    result = 0.28 * liquid
-    turn = 0.0
-    while turn < length - 0.2:
-        place(result, glass_hit(rng.uniform(2600, 3400), 0.45, rng.uniform(0.2, 0.45), 0.12), turn + rng.uniform(0.0, 0.05))
-        if rng.uniform() < 0.6:
-            place(result, glass_hit(rng.uniform(3000, 3800), 0.35, rng.uniform(0.1, 0.25), 0.1), turn + 0.23)
-        turn += 1 / turns_per_second
-    swell = np.minimum(1, time / 0.15) * np.minimum(1, (length - time) / 0.3)
-    return finish(room(result * swell, 0.15), -5)
-
-
-def ice_clink():
-    length = 1.0
-    result = np.zeros(int(length * RATE))
-    place(result, glass_hit(2650, 0.95, 1.0, 0.35), 0)
-    tock = band(noise(0.03), 1000, 4500) * np.exp(-seconds(0.03) / 0.006)
-    place(result, tock * 1.5, 0)
-    place(result, glass_hit(2650, 0.8, 0.35, 0.28), 0.075)
-    place(result, tock * 0.5, 0.075)
-    place(result, glass_hit(3900, 0.5, 0.15, 0.15), 0.12)
-    return finish(room(result, 0.12), -4)
-
-
 os.makedirs(OUT, exist_ok=True)
 sounds = {
-    "glass_clink_1": glass_clink(1450),
-    "glass_clink_2": glass_clink(1850),
-    "glass_clink_3": glass_clink(1600, 2050),
-    "pour_1": pour(1.2, 500, 1100, 55),
-    "pour_2": pour(1.6, 420, 950, 45),
-    "pour_3": pour(0.8, 650, 1300, 70),
     "chop": chop(),
     "herb": herb(),
-    "stir": stir(),
-    "ice_clink": ice_clink(),
 }
 
 for name, samples in sounds.items():

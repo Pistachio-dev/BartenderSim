@@ -18,16 +18,16 @@ public enum GlassKind
 
 public sealed class Ingredient
 {
-    public Ingredient(string name, string flavor, Vector4 color)
+    public Ingredient(string name, string description, Vector4 color)
     {
         Name = name;
-        Flavor = flavor;
+        Description = description;
         Color = color;
     }
 
     public string Name { get; }
 
-    public string Flavor { get; }
+    public string Description { get; }
 
     public Vector4 Color { get; }
 }
@@ -40,22 +40,19 @@ public static class BarMenu
 
     public static readonly Ingredient[] Ingredients =
     [
-        new("Sweet", "fruit", new Vector4(1f, 0.45f, 0.15f, 1f)),
-        new("Fresh", "spices and herbs", new Vector4(0.3f, 0.85f, 1f, 1f)),
-        new("Bitter", "vegetables and mushrooms", new Vector4(0.35f, 0.8f, 0.3f, 1f)),
-        new("Creamy", "dairy, eggs, oil and grains", new Vector4(1f, 0.92f, 0.78f, 1f)),
-        new("Strong", "seasonings and meat", new Vector4(0.7f, 0.35f, 1f, 1f)),
+        new("Liquor", "spirits and liqueurs", new Vector4(0.7f, 0.35f, 1f, 1f)),
+        new("Beer", "beers, ales and ciders", new Vector4(1f, 0.82f, 0.25f, 1f)),
+        new("Wine", "wines, vermouths and sparkling wines", new Vector4(1f, 0.3f, 0.42f, 1f)),
+        new("Juice", "fruit and vegetable juices", new Vector4(1f, 0.55f, 0.15f, 1f)),
+        new("Virgin", "sodas, syrups, creams and other alcohol-free mixers", new Vector4(0.3f, 0.85f, 1f, 1f)),
+        new("Garnish", "fruit, herbs and other toppings", new Vector4(0.35f, 0.8f, 0.3f, 1f)),
     ];
 
     public static int FamilyOf(uint categoryHeaderId)
     {
         return categoryHeaderId switch
         {
-            25300 => 0,
-            24475 => 1,
-            25200 or 25400 => 2,
-            25050 or 25250 or 25350 or 25450 => 3,
-            25100 or 25150 => 4,
+            25300 or 24475 => 5,
             _ => NoFamily,
         };
     }

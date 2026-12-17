@@ -342,7 +342,7 @@ public sealed class PictureEditorWindow : Window, IDisposable
                 ImGui.EndCombo();
             }
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + (300f * scale));
-            ImGui.TextColored(Muted, "A flavor tag (sweet, fresh, bitter, creamy or strong) sets its color and filter in Neon Tap.");
+            ImGui.TextColored(Muted, "A category tag (liquor, beer, wine, juice, virgin or garnish) sets its color and filter in Neon Tap.");
             ImGui.PopTextWrapPos();
         }
 

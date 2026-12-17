@@ -7,8 +7,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "White powder",
       "Tags": [
-        "spice",
-        "fresh"
+        "virgin",
+        "spice"
       ],
       "CustomImage": null,
       "Type": 0
@@ -17,9 +17,9 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Mint",
       "Tags": [
+        "garnish",
         "spice",
-        "herb",
-        "fresh"
+        "herb"
       ],
       "CustomImage": null,
       "Type": 0
@@ -28,8 +28,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Mezcal",
       "Tags": [
-        "processed",
-        "creamy"
+        "liquor",
+        "processed"
       ],
       "CustomImage": null,
       "Type": 1
@@ -38,8 +38,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Tequila",
       "Tags": [
-        "liquor",
-        "strong"
+        "liquor"
       ],
       "CustomImage": null,
       "Type": 1
@@ -48,9 +47,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Sweet vermouth",
       "Tags": [
-        "liquor",
-        "wine",
-        "sweet"
+        "wine"
       ],
       "CustomImage": null,
       "Type": 1
@@ -59,8 +56,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Sugar",
       "Tags": [
-        "seasoning",
-        "sweet"
+        "virgin",
+        "seasoning"
       ],
       "CustomImage": null,
       "Type": 0
@@ -69,9 +66,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Pineapple juice",
       "Tags": [
-        "fruit",
         "juice",
-        "sweet"
+        "fruit"
       ],
       "CustomImage": null,
       "Type": 1
@@ -80,9 +76,9 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Lime",
       "Tags": [
+        "garnish",
         "fruit",
-        "citrus",
-        "fresh"
+        "citrus"
       ],
       "CustomImage": null,
       "Type": 2
@@ -91,9 +87,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Cranberry juice",
       "Tags": [
-        "fruit",
         "juice",
-        "sweet"
+        "fruit"
       ],
       "CustomImage": null,
       "Type": 1
@@ -102,8 +97,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Coconut cream",
       "Tags": [
-        "fruit",
-        "creamy"
+        "virgin",
+        "fruit"
       ],
       "CustomImage": null,
       "Type": 1
@@ -112,7 +107,6 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Absolut Vodka",
       "Tags": [
-        "strong",
         "liquor"
       ],
       "CustomImage": "ingredient-1000012-639329422261638794.png",
@@ -122,7 +116,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Sunflower seeds",
       "Tags": [
-        "sweet"
+        "garnish"
       ],
       "CustomImage": "ingredient-1000003-639328498303471784.png",
       "Type": 0
@@ -131,8 +125,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "White rum",
       "Tags": [
-        "liquor",
-        "strong"
+        "liquor"
       ],
       "CustomImage": "ingredient-1000004-17973441306023395.png",
       "Type": 1
@@ -141,8 +134,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Bourbon",
       "Tags": [
-        "liquor",
-        "strong"
+        "liquor"
       ],
       "CustomImage": "ingredient-1000005-17973441306045088.png",
       "Type": 1
@@ -151,8 +143,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Gin",
       "Tags": [
-        "liquor",
-        "strong"
+        "liquor"
       ],
       "CustomImage": "ingredient-1000006-17973441306059788.png",
       "Type": 1
@@ -161,8 +152,7 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Campari",
       "Tags": [
-        "liquor",
-        "bitter"
+        "liquor"
       ],
       "CustomImage": "ingredient-1000007-17973441306073859.png",
       "Type": 1
@@ -172,8 +162,7 @@
       "Name": "Triple sec",
       "Tags": [
         "liquor",
-        "orange",
-        "sweet"
+        "orange"
       ],
       "CustomImage": "ingredient-1000008-17973441306087369.png",
       "Type": 1
@@ -182,8 +171,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Angostura bitters",
       "Tags": [
-        "bitters",
-        "bitter"
+        "liquor",
+        "bitters"
       ],
       "CustomImage": "ingredient-1000009-17973441306101142.png",
       "Type": 1
@@ -192,8 +181,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Soda water",
       "Tags": [
-        "mixer",
-        "fresh"
+        "virgin",
+        "mixer"
       ],
       "CustomImage": "ingredient-1000010-17973441306116492.png",
       "Type": 1
@@ -202,8 +191,8 @@
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Ginger beer",
       "Tags": [
-        "mixer",
-        "fresh"
+        "virgin",
+        "mixer"
       ],
       "CustomImage": "ingredient-1000011-17973441306129491.png",
       "Type": 1

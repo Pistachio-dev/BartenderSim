@@ -29,8 +29,8 @@ public sealed class SoundPlayer : IDisposable
 
     private static readonly string[][] FileNames =
     [
-        ["glass_clink_1", "glass_clink_2", "glass_clink_3"],
-        ["pour_1", "pour_2", "pour_3"],
+        ["glass_clink_1", "glass_clink_2"],
+        ["pour"],
         ["chop"],
         ["herb"],
         ["stir"],

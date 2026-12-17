@@ -50,7 +50,7 @@ public sealed class IngredientsWindow : Window
         EnsureCategories(records);
 
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextColored(Muted, "Names and tags are saved in the plugin's config file. Tags are separated by commas. A flavor tag (sweet, fresh, bitter, creamy or strong) sets its color and filter in Neon Tap; without one it's listed under Other.");
+        ImGui.TextColored(Muted, "Names and tags are saved in the plugin's config file. Tags are separated by commas. A category tag (liquor, beer, wine, juice, virgin or garnish) sets its color and filter in Neon Tap; without one it's listed under Other.");
         ImGui.PopTextWrapPos();
 
         if (ImGui.Button("New ingredient..."))
@@ -116,7 +116,7 @@ public sealed class IngredientsWindow : Window
         ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, (IconSize * scale) + 4f);
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch, 1.2f);
         ImGui.TableSetupColumn("Tags", ImGuiTableColumnFlags.WidthStretch, 1.6f);
-        ImGui.TableSetupColumn("Flavor", ImGuiTableColumnFlags.WidthFixed, 90f * scale);
+        ImGui.TableSetupColumn("Category", ImGuiTableColumnFlags.WidthFixed, 90f * scale);
         ImGui.TableSetupColumn("Type", ImGuiTableColumnFlags.WidthFixed, 110f * scale);
         ImGui.TableSetupColumn(string.Empty, ImGuiTableColumnFlags.WidthFixed, (ImGui.GetFrameHeight() * 2f) + ImGui.GetStyle().ItemSpacing.X);
         ImGui.TableHeadersRow();

@@ -29,7 +29,7 @@ public sealed class BarWindow : Window
     private static readonly int[][] FilterRows =
     [
         [AllFamilies, 0, 1, 2],
-        [3, 4, BarMenu.NoFamily],
+        [3, 4, 5, BarMenu.NoFamily],
     ];
 
     private static readonly Vector4 Night = new(0.06f, 0.05f, 0.1f, 0.97f);
@@ -356,7 +356,7 @@ public sealed class BarWindow : Window
             DrawFilterButton(family, "Other", BarMenu.OtherColor, width, scale);
             if (ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip("Ingredients without a flavor tag");
+                ImGui.SetTooltip("Ingredients without a category tag");
             }
 
             return;
@@ -366,7 +366,7 @@ public sealed class BarWindow : Window
         DrawFilterButton(family, ingredient.Name, ingredient.Color, width, scale);
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip($"{ingredient.Name}: {ingredient.Flavor}");
+            ImGui.SetTooltip($"{ingredient.Name}: {ingredient.Description}");
         }
     }
 
@@ -832,8 +832,13 @@ public sealed class BarWindow : Window
                 if (ImGui.Button("Mix", new Vector2(-1, 0)))
                 {
                     mixStartTime = ImGui.GetTime();
-                    mixDuration = method == MixMethod.Shake ? Math.Max(MixSeconds, sounds.LengthSeconds(SoundEffect.Shake)) : MixSeconds;
-                    sounds.Play(method == MixMethod.Shake ? SoundEffect.Shake : SoundEffect.Stir);
+                    mixDuration = MixSeconds;
+                    if (method != MixMethod.Build)
+                    {
+                        var mixSound = method == MixMethod.Shake ? SoundEffect.Shake : SoundEffect.Stir;
+                        mixDuration = Math.Max(MixSeconds, sounds.LengthSeconds(mixSound));
+                        sounds.Play(mixSound);
+                    }
                 }
             }
 
