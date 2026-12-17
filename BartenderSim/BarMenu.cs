@@ -42,7 +42,7 @@ public sealed class Ingredient
 
 public static class BarMenu
 {
-    public const int MaximumPortions = 12;
+    public const int MaximumPortions = 14;
 
     public const int NoFamily = -1;
 
