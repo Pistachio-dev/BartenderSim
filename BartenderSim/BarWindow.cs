@@ -42,7 +42,7 @@ public sealed class BarWindow : Window
 
     private readonly ITextureProvider textureProvider;
     private readonly string spriteDirectory;
-    private readonly Action<string> serve;
+    private readonly Action<DrinkVerdict> serve;
     private readonly Action toggleIngredients;
     private readonly Action toggleRecipes;
     private readonly SoundPlayer sounds;
@@ -58,7 +58,8 @@ public sealed class BarWindow : Window
     private bool mixed;
     private RecipeEntry? match;
     private double revealTime;
-    private RecipeEntry? nearMiss;
+    private DrinkVerdict? verdict;
+    private readonly List<uint> servedIds = new(BarMenu.MaximumPortions);
     private int selectedRecipe;
     private uint draggedIcon = NoIcon;
     private IngredientRecord? draggedRecord;
@@ -70,7 +71,7 @@ public sealed class BarWindow : Window
     private int familyFilter = AllFamilies;
     private int page;
 
-    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<string> serve, Action toggleIngredients, Action toggleRecipes, SoundPlayer sounds)
+    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, SoundPlayer sounds)
         : base("Neon Tap###BartenderSimBar")
     {
         this.textureProvider = textureProvider;
@@ -874,20 +875,18 @@ public sealed class BarWindow : Window
             ImGui.TextColored(Cyan, match.Name);
             ImGui.TextColored(Muted, $"{match.Price} gil");
         }
-        else
+        else if (verdict != null)
         {
-            ImGui.TextColored(Fail, "House mistake");
+            ImGui.TextColored(Fail, verdict.Recipe?.Name ?? "House mistake");
             ImGui.PushTextWrapPos(0f);
-            ImGui.TextColored(Muted, nearMiss != null
-                ? $"Right ingredients for a {nearMiss.Name}, wrong preparation."
-                : "Nothing on the menu uses exactly these ingredients.");
+            ImGui.TextColored(Muted, DrinkJudge.PanelNote(verdict));
             ImGui.PopTextWrapPos();
         }
 
         ImGui.Spacing();
-        if (ImGui.Button("Serve", new Vector2(-1, 0)))
+        if (ImGui.Button("Serve", new Vector2(-1, 0)) && verdict != null)
         {
-            serve(match?.Name ?? "house mistake");
+            serve(verdict);
             EmptyGlass();
         }
 
@@ -1036,41 +1035,19 @@ public sealed class BarWindow : Window
         mixStartTime = double.NaN;
         mixed = true;
         revealTime = ImGui.GetTime();
-        match = null;
-        nearMiss = null;
-        foreach (var recipe in recipes.Recipes)
+        servedIds.Clear();
+        foreach (var item in glassContents)
         {
-            if (!SameIngredients(recipe))
-            {
-                continue;
-            }
-
-            if (recipe.Method == method && recipe.OnIce == onIce && recipe.GarnishIngredient == (garnishRecord?.IconId ?? NoIcon) && recipe.Glass == glass)
-            {
-                match = recipe;
-                return;
-            }
-
-            nearMiss ??= recipe;
+            servedIds.Add(item.IconId);
         }
+
+        verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, garnishRecord?.IconId ?? NoIcon, method, onIce, glass, IngredientName);
+        match = verdict.Kind == VerdictKind.Perfect ? verdict.Recipe : null;
     }
 
-    private bool SameIngredients(RecipeEntry recipe)
+    private string IngredientName(uint iconId)
     {
-        if (recipe.Ingredients.Count == 0 || recipe.TotalPortions() != glassContents.Count)
-        {
-            return false;
-        }
-
-        foreach (var part in recipe.Ingredients)
-        {
-            if (CountInGlass(part.IconId) != part.Count)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return book.Find(iconId)?.Entry.Name ?? "a missing ingredient";
     }
 
     private void ClearResult()
@@ -1078,7 +1055,7 @@ public sealed class BarWindow : Window
         mixStartTime = double.NaN;
         mixed = false;
         match = null;
-        nearMiss = null;
+        verdict = null;
     }
 
     private int TotalPortions()

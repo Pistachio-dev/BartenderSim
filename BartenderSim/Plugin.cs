@@ -17,6 +17,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PictureEditorWindow pictureEditor;
     private readonly RecipesWindow recipesWindow;
     private readonly IChatGui chatGui;
+    private readonly IPlayerState playerState;
     private readonly SoundPlayer sounds;
 
     public Plugin(
@@ -25,11 +26,13 @@ public sealed class Plugin : IDalamudPlugin
         ITextureProvider textureProvider,
         ITextureReadbackProvider textureReadback,
         IChatGui chatGui,
+        IPlayerState playerState,
         IPluginLog log)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         this.chatGui = chatGui;
+        this.playerState = playerState;
 
         var spriteDirectory = Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sprites");
         DefaultData.InstallIfMissing(pluginInterface);
@@ -65,9 +68,21 @@ public sealed class Plugin : IDalamudPlugin
         commandManager.RemoveHandler(CommandName);
     }
 
-    private void ServeDrink(string drinkName)
+    private void ServeDrink(DrinkVerdict verdict)
     {
-        chatGui.Print($"You served a {drinkName}.", "Bartender Sim");
+        chatGui.Print(DrinkJudge.ChatLine(BartenderName(), verdict), "Bartender Sim");
+    }
+
+    private string BartenderName()
+    {
+        var fullName = playerState.IsLoaded ? playerState.CharacterName : string.Empty;
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            return "The bartender";
+        }
+
+        var space = fullName.IndexOf(' ');
+        return space > 0 ? fullName[..space] : fullName;
     }
 
     private void OnCommand(string command, string arguments)
