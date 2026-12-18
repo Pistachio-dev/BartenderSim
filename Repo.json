@@ -10,11 +10,11 @@
       "bartending"
     ],
     "DalamudApiLevel": 15,
-    "AssemblyVersion": "0.0.1.2",
-    "Changelog": "- Added more sounds.\n- Failed drinks can now be served as custom recipes.\n- Added rimming and straining options.\n- Added a setting for sound volume",
-    "DownloadLinkInstall": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.1.2_release/BartenderSim.zip",
-    "DownloadLinkUpdate": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.1.2_release/BartenderSim.zip",
-    "LastUpdate": 1797525908,
+    "AssemblyVersion": "0.0.2.0",
+    "Changelog": "- Added a warning when removing an ingredient used by one or more recipes.\n- Export and import functionality for recipes and ingredients.",
+    "DownloadLinkInstall": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.2.0_release/BartenderSim.zip",
+    "DownloadLinkUpdate": "https://github.com/Pistachio-dev/BartenderSim/releases/download/0.0.2.0_release/BartenderSim.zip",
+    "LastUpdate": 1797598492,
     "InternalName": "BartenderSim"
   }
 ]
