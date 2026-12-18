@@ -43,7 +43,7 @@ public sealed class Plugin : IDalamudPlugin
         var recipeBook = new RecipeBook(pluginInterface, configuration, textureProvider);
         pictureEditor = new PictureEditorWindow(textureProvider, textureReadback, book, recipeBook, Path.Combine(spriteDirectory, "icon_background.png"));
         windowSystem.AddWindow(pictureEditor);
-        ingredients = new IngredientsWindow(textureProvider, book, pictureEditor);
+        ingredients = new IngredientsWindow(textureProvider, book, recipeBook, pictureEditor);
         windowSystem.AddWindow(ingredients);
         recipesWindow = new RecipesWindow(book, recipeBook, pictureEditor);
         windowSystem.AddWindow(recipesWindow);

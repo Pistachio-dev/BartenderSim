@@ -14,11 +14,14 @@ public sealed class IngredientsWindow : Window
     private const string AllCategories = "All categories";
 
     private static readonly Vector4 Muted = new(0.62f, 0.62f, 0.66f, 1f);
+    private static readonly Vector4 Warning = new(1f, 0.55f, 0.4f, 1f);
 
     private readonly ITextureProvider textureProvider;
     private readonly IngredientBook book;
+    private readonly RecipeBook recipes;
     private readonly PictureEditorWindow pictureEditor;
     private readonly List<string> categories = new();
+    private readonly List<string> affectedRecipes = new();
 
     private string search = string.Empty;
     private string categoryFilter = AllCategories;
@@ -28,11 +31,12 @@ public sealed class IngredientsWindow : Window
     private int categoriesRevision = -1;
     private IngredientRecord? pendingDelete;
 
-    public IngredientsWindow(ITextureProvider textureProvider, IngredientBook book, PictureEditorWindow pictureEditor)
+    public IngredientsWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, PictureEditorWindow pictureEditor)
         : base("Ingredients###BartenderSimIngredients")
     {
         this.textureProvider = textureProvider;
         this.book = book;
+        this.recipes = recipes;
         this.pictureEditor = pictureEditor;
         Size = new Vector2(760, 560);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -243,6 +247,7 @@ public sealed class IngredientsWindow : Window
         if (ImGui.Button("X", buttonSize))
         {
             pendingDelete = record;
+            FindAffectedRecipes(record.IconId);
         }
 
         if (ImGui.IsItemHovered())
@@ -266,6 +271,7 @@ public sealed class IngredientsWindow : Window
 
         var record = pendingDelete;
         ImGui.TextUnformatted(DeleteQuestion(record));
+        DrawAffectedRecipes();
         if (ImGui.Button("Delete") && record != null)
         {
             book.Delete(record);
@@ -281,6 +287,35 @@ public sealed class IngredientsWindow : Window
         }
 
         ImGui.EndPopup();
+    }
+
+    private void FindAffectedRecipes(uint iconId)
+    {
+        affectedRecipes.Clear();
+        foreach (var recipe in recipes.Recipes)
+        {
+            if (recipe.CountOf(iconId) > 0 || recipe.GarnishIngredient == iconId)
+            {
+                affectedRecipes.Add(recipe.Name);
+            }
+        }
+    }
+
+    private void DrawAffectedRecipes()
+    {
+        if (affectedRecipes.Count == 0)
+        {
+            return;
+        }
+
+        ImGui.Spacing();
+        ImGui.TextColored(Warning, "These recipes will become impossible if this ingredient is removed:");
+        foreach (var name in affectedRecipes)
+        {
+            ImGui.BulletText(name);
+        }
+
+        ImGui.Spacing();
     }
 
     private static string DeleteQuestion(IngredientRecord? record)
