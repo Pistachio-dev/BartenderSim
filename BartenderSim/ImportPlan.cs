@@ -98,9 +98,13 @@ public sealed class ImportPlan
                 }
             }
 
-            if (recipe.GarnishIngredient != 0 && !IsResolvable(recipe.GarnishIngredient, available, book))
+            for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
             {
-                missing++;
+                var garnish = recipe.GarnishAt(slot);
+                if (garnish != 0 && !IsResolvable(garnish, available, book))
+                {
+                    missing++;
+                }
             }
 
             plan.Recipes.Add(new ImportedRecipeRow(exported)
@@ -164,7 +168,11 @@ public sealed class ImportPlan
             }
 
             recipe.Ingredients = Remap(recipe.Ingredients, idMap);
-            recipe.GarnishIngredient = recipe.GarnishIngredient == 0 ? 0 : MapId(recipe.GarnishIngredient, idMap);
+            for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
+            {
+                var garnish = recipe.GarnishAt(slot);
+                recipe.SetGarnishAt(slot, garnish == 0 ? 0 : MapId(garnish, idMap));
+            }
             recipes.Import(recipe, row.Source.Picture);
             result.AddedRecipes++;
         }

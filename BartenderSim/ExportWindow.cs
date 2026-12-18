@@ -285,9 +285,13 @@ public sealed class ExportWindow : Window
                 }
             }
 
-            if (recipe.GarnishIngredient != 0 && book.Find(recipe.GarnishIngredient) != null)
+            for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
             {
-                selectedIngredients.Add(recipe.GarnishIngredient);
+                var garnish = recipe.GarnishAt(slot);
+                if (garnish != 0 && book.Find(garnish) != null)
+                {
+                    selectedIngredients.Add(garnish);
+                }
             }
         }
     }

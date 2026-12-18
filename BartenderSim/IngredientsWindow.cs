@@ -294,7 +294,7 @@ public sealed class IngredientsWindow : Window
         affectedRecipes.Clear();
         foreach (var recipe in recipes.Recipes)
         {
-            if (recipe.CountOf(iconId) > 0 || recipe.GarnishIngredient == iconId)
+            if (recipe.CountOf(iconId) > 0 || recipe.UsesGarnish(iconId))
             {
                 affectedRecipes.Add(recipe.Name);
             }

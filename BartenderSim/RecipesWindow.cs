@@ -29,6 +29,7 @@ public sealed class RecipesWindow : Window
     private RecipeEntry? pendingDelete;
     private bool openPicker;
     private bool openGarnishPicker;
+    private int garnishSlot;
     private string pickerSearch = string.Empty;
 
     public RecipesWindow(IngredientBook ingredients, RecipeBook recipes, PictureEditorWindow pictureEditor)
@@ -188,22 +189,44 @@ public sealed class RecipesWindow : Window
     private void DrawGarnish(RecipeEntry recipe, float scale)
     {
         ImGui.TextUnformatted("Garnish");
-        ImGui.SameLine();
-        if (ImGui.Button("Choose a garnish..."))
+        if (!recipe.HasAnyGarnish())
         {
-            openGarnishPicker = true;
+            ImGui.SameLine();
+            ImGui.TextColored(Muted, "None. The drink is served with empty garnish slots.");
         }
 
-        if (recipe.GarnishIngredient == 0)
+        for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
         {
-            ImGui.TextColored(Muted, "No garnish. The drink is served with an empty garnish slot.");
+            ImGui.PushID(slot);
+            DrawGarnishSlot(recipe, slot, scale);
+            ImGui.PopID();
+        }
+    }
+
+    private void DrawGarnishSlot(RecipeEntry recipe, int slot, float scale)
+    {
+        var iconId = recipe.GarnishAt(slot);
+        if (iconId == 0)
+        {
+            var label = slot switch
+            {
+                0 => "Choose a garnish...",
+                1 => "Choose a second garnish...",
+                _ => "Choose a third garnish...",
+            };
+            if (ImGui.Button(label))
+            {
+                garnishSlot = slot;
+                openGarnishPicker = true;
+            }
+
             return;
         }
 
         var iconSize = new Vector2(RowIconSize * scale);
         var textOffset = (iconSize.Y - ImGui.GetFrameHeight()) * 0.5f;
         var rowStart = ImGui.GetCursorPosY();
-        var record = ingredients.Find(recipe.GarnishIngredient);
+        var record = ingredients.Find(iconId);
         if (record != null)
         {
             ImGui.Image(ingredients.Texture(record).GetWrapOrEmpty().Handle, iconSize);
@@ -221,14 +244,22 @@ public sealed class RecipesWindow : Window
         }
         else
         {
-            ImGui.TextColored(Problem, $"Missing ingredient ({recipe.GarnishIngredient})");
+            ImGui.TextColored(Problem, $"Missing ingredient ({iconId})");
+        }
+
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(rowStart + textOffset);
+        if (ImGui.Button("Change##garnish"))
+        {
+            garnishSlot = slot;
+            openGarnishPicker = true;
         }
 
         ImGui.SameLine();
         ImGui.SetCursorPosY(rowStart + textOffset);
         if (ImGui.Button("Remove##garnish"))
         {
-            recipe.GarnishIngredient = 0;
+            recipe.SetGarnishAt(slot, 0);
             recipes.Save();
         }
 
@@ -482,7 +513,7 @@ public sealed class RecipesWindow : Window
             var drawList = ImGui.GetWindowDrawList();
             drawList.AddImage(ingredients.Texture(record).GetWrapOrEmpty().Handle, topLeft, topLeft + cell);
 
-            var count = garnish ? (recipe.GarnishIngredient == record.IconId ? 1 : 0) : recipe.CountOf(record.IconId);
+            var count = garnish ? (recipe.GarnishAt(garnishSlot) == record.IconId ? 1 : 0) : recipe.CountOf(record.IconId);
             if (garnish && count > 0)
             {
                 drawList.AddRect(topLeft, topLeft + cell, ImGui.ColorConvertFloat4ToU32(BarMenu.FamilyColor(record.Family)), 4f * scale, ImDrawFlags.None, 2f * scale);
@@ -504,7 +535,7 @@ public sealed class RecipesWindow : Window
                 {
                     if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
                     {
-                        recipe.GarnishIngredient = record.IconId;
+                        recipe.SetGarnishAt(garnishSlot, record.IconId);
                         recipes.Save();
                         chosen = true;
                     }
@@ -607,9 +638,13 @@ public sealed class RecipesWindow : Window
             }
         }
 
-        if (recipe.GarnishIngredient != 0 && ingredients.Find(recipe.GarnishIngredient) == null)
+        for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
         {
-            return "Its garnish no longer exists.";
+            var garnish = recipe.GarnishAt(slot);
+            if (garnish != 0 && ingredients.Find(garnish) == null)
+            {
+                return "One of its garnishes no longer exists.";
+            }
         }
 
         foreach (var other in recipes.Recipes)
@@ -630,7 +665,7 @@ public sealed class RecipesWindow : Window
 
     private static bool SameDrink(RecipeEntry first, RecipeEntry second)
     {
-        if (first.Method != second.Method || first.OnIce != second.OnIce || first.Rim != second.Rim || first.Strain != second.Strain || first.GarnishIngredient != second.GarnishIngredient || first.Glass != second.Glass)
+        if (first.Method != second.Method || first.OnIce != second.OnIce || first.Rim != second.Rim || first.Strain != second.Strain || !first.HasSameGarnishes(second) || first.Glass != second.Glass)
         {
             return false;
         }

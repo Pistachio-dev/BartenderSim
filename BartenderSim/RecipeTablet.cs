@@ -88,16 +88,28 @@ public sealed class RecipeTablet
 
     private void DrawGarnish(RecipeEntry recipe, Vector2 iconSize, float textOffset)
     {
-        if (recipe.GarnishIngredient == BarSession.NoIcon)
+        if (!recipe.HasAnyGarnish())
         {
             ImGui.TextColored(NeonTheme.Muted, "No garnish");
             return;
         }
 
-        var record = book.Find(recipe.GarnishIngredient);
+        for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
+        {
+            var iconId = recipe.GarnishAt(slot);
+            if (iconId != BarSession.NoIcon)
+            {
+                DrawGarnishRow(iconId, iconSize, textOffset);
+            }
+        }
+    }
+
+    private void DrawGarnishRow(uint iconId, Vector2 iconSize, float textOffset)
+    {
+        var record = book.Find(iconId);
         if (record == null)
         {
-            ImGui.TextColored(NeonTheme.Fail, $"Garnish: missing ingredient ({recipe.GarnishIngredient})");
+            ImGui.TextColored(NeonTheme.Fail, $"Garnish: missing ingredient ({iconId})");
             return;
         }
 

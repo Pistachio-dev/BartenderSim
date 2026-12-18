@@ -102,6 +102,8 @@ public sealed class RecipeBook
             Rim = source.Rim,
             Strain = source.Strain,
             GarnishIngredient = source.GarnishIngredient,
+            SecondGarnishIngredient = source.SecondGarnishIngredient,
+            ThirdGarnishIngredient = source.ThirdGarnishIngredient,
             Glass = source.Glass,
             Price = source.Price,
             Notes = source.Notes,

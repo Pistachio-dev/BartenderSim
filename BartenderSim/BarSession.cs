@@ -13,6 +13,8 @@ public sealed class BarSession
     private readonly Action<DrinkVerdict> serve;
     private readonly List<IngredientRecord> glassContents = new(BarMenu.MaximumPortions);
     private readonly List<uint> servedIds = new(BarMenu.MaximumPortions);
+    private readonly IngredientRecord?[] garnishes = new IngredientRecord?[RecipeEntry.GarnishSlots];
+    private readonly uint[] servedGarnishes = new uint[RecipeEntry.GarnishSlots];
     private double mixStartTime = double.NaN;
     private double mixDuration = MixSeconds;
 
@@ -38,7 +40,7 @@ public sealed class BarSession
 
     public bool Strain { get; private set; }
 
-    public IngredientRecord? Garnish { get; private set; }
+    public const int NoGarnishSlot = -1;
 
     public GlassKind Glass { get; private set; } = GlassKind.Tumbler;
 
@@ -58,7 +60,9 @@ public sealed class BarSession
 
     public bool HoveringGlass { get; set; }
 
-    public bool HoveringGarnish { get; set; }
+    public int HoveredGarnishSlot { get; set; } = NoGarnishSlot;
+
+    public bool HoveringGarnish => HoveredGarnishSlot != NoGarnishSlot;
 
     public IngredientRecord PortionAt(int index)
     {
@@ -106,16 +110,21 @@ public sealed class BarSession
         ClearResult();
     }
 
-    public void SetGarnish(IngredientRecord item)
+    public IngredientRecord? GarnishAt(int slot)
     {
-        Garnish = item;
+        return garnishes[slot];
+    }
+
+    public void SetGarnish(int slot, IngredientRecord item)
+    {
+        garnishes[slot] = item;
         sounds.PlayGarnish(item.Entry.Type);
         ClearResult();
     }
 
-    public void RemoveGarnish()
+    public void RemoveGarnish(int slot)
     {
-        Garnish = null;
+        garnishes[slot] = null;
         ClearResult();
     }
 
@@ -129,7 +138,7 @@ public sealed class BarSession
     {
         if (HoveringGarnish)
         {
-            SetGarnish(item);
+            SetGarnish(HoveredGarnishSlot, item);
         }
         else if (HoveringGlass)
         {
@@ -246,7 +255,12 @@ public sealed class BarSession
             servedIds.Add(item.IconId);
         }
 
-        Verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, Garnish?.IconId ?? NoIcon, Method, OnIce, Rim, Strain, Glass, IngredientName);
+        for (var slot = 0; slot < garnishes.Length; slot++)
+        {
+            servedGarnishes[slot] = garnishes[slot]?.IconId ?? NoIcon;
+        }
+
+        Verdict = DrinkJudge.Judge(recipes.Recipes, servedIds, servedGarnishes, Method, OnIce, Rim, Strain, Glass, IngredientName);
         Match = Verdict.Kind == VerdictKind.Perfect ? Verdict.Recipe : null;
         if (Match != null)
         {
@@ -281,9 +295,13 @@ public sealed class BarSession
             glassContents[index] = current;
         }
 
-        if (Garnish != null)
+        for (var slot = 0; slot < garnishes.Length; slot++)
         {
-            Garnish = FindIn(pantry, Garnish.IconId);
+            var garnish = garnishes[slot];
+            if (garnish != null)
+            {
+                garnishes[slot] = FindIn(pantry, garnish.IconId);
+            }
         }
 
         ClearResult();
@@ -300,7 +318,7 @@ public sealed class BarSession
     private void EmptyGlass()
     {
         glassContents.Clear();
-        Garnish = null;
+        Array.Clear(garnishes);
         ClearResult();
     }
 

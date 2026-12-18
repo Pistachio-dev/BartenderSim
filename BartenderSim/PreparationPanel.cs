@@ -66,28 +66,42 @@ public sealed class PreparationPanel
             session.SetStrain(strain);
         }
 
-        DrawGarnishSlot(ImGui.GetCursorPosY(), scale);
+        DrawGarnishRow(ImGui.GetCursorPosY(), scale);
 
         ImGui.TextColored(NeonTheme.Neon, "GLASS");
         DrawGlassChoices(scale);
     }
 
-    private void DrawGarnishSlot(float rowStart, float scale)
+    private void DrawGarnishRow(float rowStart, float scale)
     {
         var size = new Vector2(GarnishSlotSize * scale);
         ImGui.SetCursorPosY(rowStart + ((size.Y - ImGui.GetTextLineHeight()) * 0.5f));
         ImGui.TextUnformatted("Garnish:");
-        ImGui.SameLine();
-        ImGui.SetCursorPosY(rowStart);
+        session.HoveredGarnishSlot = BarSession.NoGarnishSlot;
+        for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
+        {
+            ImGui.SameLine();
+            ImGui.SetCursorPosY(rowStart);
+            ImGui.PushID(slot);
+            DrawGarnishSlot(slot, size, scale);
+            ImGui.PopID();
+        }
+    }
+
+    private void DrawGarnishSlot(int slot, Vector2 size, float scale)
+    {
         var topLeft = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton("##garnishSlot", size);
         var hovered = ImGui.IsItemHovered();
         var hoveringGarnish = session.IsDragging && ImGui.IsMouseHoveringRect(topLeft, topLeft + size, false);
-        session.HoveringGarnish = hoveringGarnish;
+        if (hoveringGarnish)
+        {
+            session.HoveredGarnishSlot = slot;
+        }
 
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddRectFilled(topLeft, topLeft + size, ImGui.ColorConvertFloat4ToU32(new Vector4(1f, 1f, 1f, hoveringGarnish ? 0.14f : 0.05f)), 6f * scale);
-        var garnish = session.Garnish;
+        var garnish = session.GarnishAt(slot);
         if (garnish != null)
         {
             var inset = new Vector2(PantryPanel.IconInset * scale);
@@ -111,7 +125,7 @@ public sealed class PreparationPanel
         ImGui.SetTooltip($"{garnish.Entry.Name}\nRight-click to take it off.");
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         {
-            session.RemoveGarnish();
+            session.RemoveGarnish(slot);
         }
     }
 

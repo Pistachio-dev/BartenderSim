@@ -90,8 +90,27 @@ public sealed class GlassPanel
 
     private string StatusLine()
     {
-        var garnish = session.Garnish;
-        return $"{BarMenu.Label(session.Method)}, {(session.OnIce ? "on ice" : "neat")}{(session.Rim ? ", rimmed" : string.Empty)}{(session.Strain ? ", strained" : string.Empty)}, {(garnish == null ? "no garnish" : garnish.Entry.Name.ToLowerInvariant())}";
+        return $"{BarMenu.Label(session.Method)}, {(session.OnIce ? "on ice" : "neat")}{(session.Rim ? ", rimmed" : string.Empty)}{(session.Strain ? ", strained" : string.Empty)}, {GarnishText()}";
+    }
+
+    private string GarnishText()
+    {
+        var names = new List<string>(RecipeEntry.GarnishSlots);
+        for (var slot = 0; slot < RecipeEntry.GarnishSlots; slot++)
+        {
+            var garnish = session.GarnishAt(slot);
+            if (garnish != null)
+            {
+                names.Add(garnish.Entry.Name.ToLowerInvariant());
+            }
+        }
+
+        return names.Count switch
+        {
+            0 => "no garnish",
+            1 => names[0],
+            _ => $"{string.Join(", ", names.GetRange(0, names.Count - 1))} and {names[^1]}",
+        };
     }
 
     private void DrawDropTarget(ImDrawListPtr drawList, Vector2 topLeft, Vector2 glassSize, float scale)

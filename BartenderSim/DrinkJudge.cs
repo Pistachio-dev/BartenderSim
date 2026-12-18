@@ -19,7 +19,7 @@ public static class DrinkJudge
     public static DrinkVerdict Judge(
         IReadOnlyList<RecipeEntry> recipes,
         IReadOnlyList<uint> glassContents,
-        uint garnish,
+        IReadOnlyList<uint> garnish,
         MixMethod method,
         bool onIce,
         bool rim,
@@ -130,7 +130,7 @@ public static class DrinkJudge
         return counts;
     }
 
-    private static int SharedPortions(RecipeEntry recipe, Dictionary<uint, int> served, uint garnish)
+    private static int SharedPortions(RecipeEntry recipe, Dictionary<uint, int> served, IReadOnlyList<uint> garnish)
     {
         var shared = 0;
         foreach (var part in recipe.Ingredients)
@@ -138,15 +138,10 @@ public static class DrinkJudge
             shared += Math.Min(part.Count, served.GetValueOrDefault(part.IconId));
         }
 
-        if (garnish != 0 && garnish == recipe.GarnishIngredient)
-        {
-            shared++;
-        }
-
-        return shared;
+        return shared + GarnishMatch.Matches(garnish, recipe.Garnishes());
     }
 
-    private static float IngredientDistance(RecipeEntry recipe, Dictionary<uint, int> served, uint garnish)
+    private static float IngredientDistance(RecipeEntry recipe, Dictionary<uint, int> served, IReadOnlyList<uint> garnish)
     {
         var distance = 0;
         foreach (var part in recipe.Ingredients)
@@ -162,11 +157,8 @@ public static class DrinkJudge
             }
         }
 
-        if (garnish != recipe.GarnishIngredient)
-        {
-            distance += (garnish == 0 || recipe.GarnishIngredient == 0) ? 1 : 2;
-        }
-
+        var recipeGarnish = recipe.Garnishes();
+        distance += GarnishMatch.Count(garnish) + GarnishMatch.Count(recipeGarnish) - (2 * GarnishMatch.Matches(garnish, recipeGarnish));
         return distance;
     }
 
@@ -201,7 +193,7 @@ public static class DrinkJudge
         return distance;
     }
 
-    private static string IngredientFault(RecipeEntry recipe, IReadOnlyList<uint> glassContents, Dictionary<uint, int> served, uint garnish, Func<uint, string> nameOf)
+    private static string IngredientFault(RecipeEntry recipe, IReadOnlyList<uint> glassContents, Dictionary<uint, int> served, IReadOnlyList<uint> garnish, Func<uint, string> nameOf)
     {
         var faults = new List<string>();
         var listed = new HashSet<uint>();
@@ -213,9 +205,15 @@ public static class DrinkJudge
             }
         }
 
-        if (garnish != 0 && garnish != recipe.GarnishIngredient)
+        var recipeGarnish = recipe.Garnishes();
+        var unmatched = new List<uint>(RecipeEntry.GarnishSlots);
+        GarnishMatch.AddUnmatched(garnish, recipeGarnish, unmatched);
+        foreach (var extra in unmatched)
         {
-            faults.Add($"with extra {nameOf(garnish)}");
+            if (listed.Add(extra))
+            {
+                faults.Add($"with extra {nameOf(extra)}");
+            }
         }
 
         foreach (var part in recipe.Ingredients)
@@ -231,9 +229,11 @@ public static class DrinkJudge
             }
         }
 
-        if (recipe.GarnishIngredient != 0 && garnish != recipe.GarnishIngredient)
+        unmatched.Clear();
+        GarnishMatch.AddUnmatched(recipeGarnish, garnish, unmatched);
+        foreach (var missing in unmatched)
         {
-            faults.Add($"without {nameOf(recipe.GarnishIngredient)}");
+            faults.Add($"without {nameOf(missing)}");
         }
 
         return JoinWithAnd(faults);
