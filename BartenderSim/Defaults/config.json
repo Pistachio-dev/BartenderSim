@@ -3,16 +3,6 @@
   "Version": 1,
   "Ingredients": {
     "$type": "System.Collections.Generic.Dictionary`2[[System.UInt32, System.Private.CoreLib],[BartenderSim.IngredientEntry, BartenderSim]], System.Private.CoreLib",
-    "24476": {
-      "$type": "BartenderSim.IngredientEntry, BartenderSim",
-      "Name": "White powder",
-      "Tags": [
-        "spice",
-        "fresh"
-      ],
-      "CustomImage": null,
-      "Type": 0
-    },
     "25010": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
       "Name": "Mint",
@@ -74,7 +64,7 @@
         "juice",
         "sweet"
       ],
-      "CustomImage": null,
+      "CustomImage": "ingredient-25303-639332017943249681.png",
       "Type": 0
     },
     "25305": {
@@ -114,7 +104,7 @@
     },
     "1000012": {
       "$type": "BartenderSim.IngredientEntry, BartenderSim",
-      "Name": "Absolut Vodka",
+      "Name": "Vodka",
       "Tags": [
         "strong",
         "liquor"
@@ -224,6 +214,37 @@
       ],
       "CustomImage": "ingredient-1000013-639331057788497906.png",
       "Type": 0
+    },
+    "1000014": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Pineapple",
+      "Tags": [
+        "garnish",
+        "sweet"
+      ],
+      "CustomImage": "ingredient-1000014-639332018298586229.png",
+      "Type": 2
+    },
+    "1000015": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Orange",
+      "Tags": [
+        "garnish",
+        "fruit",
+        "sweet"
+      ],
+      "CustomImage": "ingredient-1000015-639332035052957876.png",
+      "Type": 2
+    },
+    "1000016": {
+      "$type": "BartenderSim.IngredientEntry, BartenderSim",
+      "Name": "Tiny umbrella",
+      "Tags": [
+        "garnish",
+        "non-edible"
+      ],
+      "CustomImage": "ingredient-1000016-639332037953966340.png",
+      "Type": 0
     }
   },
   "Recipes": [
@@ -262,10 +283,12 @@
       "Rim": false,
       "Strain": false,
       "GarnishIngredient": 25010,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 1,
       "Price": 130,
       "Notes": "Muddle mint, sugar and lime, add ice and rum, top with soda and stir lightly.",
-      "Picture": "recipe-17973441306167148.png"
+      "Picture": "recipe-639332015015361557.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -292,10 +315,12 @@
       "Rim": true,
       "Strain": true,
       "GarnishIngredient": 0,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 2,
       "Price": 150,
       "Notes": "Shake with ice and strain into a chilled cocktail glass. A half salt rim is optional.",
-      "Picture": "recipe-17973441306180188.png"
+      "Picture": "recipe-639332014698362213.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -322,10 +347,12 @@
       "Rim": false,
       "Strain": true,
       "GarnishIngredient": 0,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 2,
       "Price": 130,
       "Notes": "Stir the sugar into rum and lime until it dissolves, then shake with ice and strain.",
-      "Picture": "recipe-17973441306195307.png"
+      "Picture": "recipe-639332013846690624.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -351,11 +378,13 @@
       "OnIce": true,
       "Rim": false,
       "Strain": true,
-      "GarnishIngredient": 25305,
+      "GarnishIngredient": 1000015,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 0,
       "Price": 160,
       "Notes": "Equal parts, built over ice and stirred gently. Traditionally garnished with half an orange slice.",
-      "Picture": "recipe-17973441306208207.png"
+      "Picture": "recipe-639332013704351293.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -382,10 +411,12 @@
       "Rim": false,
       "Strain": false,
       "GarnishIngredient": 1000013,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 0,
       "Price": 170,
       "Notes": "Muddle sugar with bitters and a splash of water, add ice and whiskey, stir gently.",
-      "Picture": "recipe-17973441306220861.png"
+      "Picture": "recipe-639332013526013516.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -417,10 +448,12 @@
       "Rim": false,
       "Strain": true,
       "GarnishIngredient": 25305,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 2,
       "Price": 160,
       "Notes": "Shake well with ice and strain into a large cocktail glass.",
-      "Picture": "recipe-17973441306233334.png"
+      "Picture": "recipe-639332013331400129.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -447,10 +480,12 @@
       "Rim": false,
       "Strain": false,
       "GarnishIngredient": 1000013,
+      "SecondGarnishIngredient": 1000014,
+      "ThirdGarnishIngredient": 0,
       "Glass": 1,
       "Price": 150,
       "Notes": "Blended with ice in the original; here it's shaken. Serve with a pineapple slice and a cherry.",
-      "Picture": "recipe-17973441306247926.png"
+      "Picture": "recipe-639332021617493442.png"
     },
     {
       "$type": "BartenderSim.RecipeEntry, BartenderSim",
@@ -477,10 +512,12 @@
       "Rim": false,
       "Strain": false,
       "GarnishIngredient": 25305,
+      "SecondGarnishIngredient": 0,
+      "ThirdGarnishIngredient": 0,
       "Glass": 0,
       "Price": 140,
       "Notes": "Vodka and ginger beer over ice, a squeeze of lime, stirred gently. Garnished with a lime slice.",
-      "Picture": "recipe-17973441306260824.png"
+      "Picture": "recipe-639332022239435662.png"
     }
   ],
   "RemovedIngredients": [
@@ -664,7 +701,9 @@
     25413,
     25451,
     25452,
-    25453
+    25453,
+    24476
   ],
-  "SoundVolume": 0.65
+  "SoundVolume": 0.65,
+  "ChatChannel": 0
 }
