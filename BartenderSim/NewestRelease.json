@@ -1,6 +1,6 @@
 {
-  "AssemblyVersion": "0.0.2.1",
+  "AssemblyVersion": "0.0.3.0",
   "DalamudApiLevel": 15,
-  "ChangeLog": "- Added a warning when removing an ingredient used by one or more recipes.\n- Export and import functionality for recipes and ingredients.\n- Added the option to write mix results in game chat",
+  "ChangeLog": "- Added a warning when removing an ingredient used by one or more recipes.\n- Export and import functionality for recipes and ingredients.\n- Added the option to write mix results in game chat\n- Emotes are now played on shake, completion and failure\n- Changed chop and leave sounds\n- Added new types of glasses\n-",
   "IsTest": false
 }
