@@ -113,6 +113,27 @@ public sealed class SoundPlayer : IDisposable
         mixer.AddMixerInput(new ClipSampleProvider(clip, mixer.WaveFormat));
     }
 
+    public void PlayPickUp(IngredientType type)
+    {
+        Play(type == IngredientType.Bottled ? SoundEffect.BottlePick : SoundEffect.Grab);
+    }
+
+    public void PlayAddedToGlass(IngredientType type)
+    {
+        Play(type == IngredientType.Bottled ? SoundEffect.Pour : SoundEffect.Plop);
+    }
+
+    public void PlayGarnish(IngredientType type)
+    {
+        var effect = type switch
+        {
+            IngredientType.Bottled => SoundEffect.Pour,
+            IngredientType.Chopped => SoundEffect.Chop,
+            _ => SoundEffect.Herb,
+        };
+        Play(effect);
+    }
+
     public void Dispose()
     {
         output?.Stop();
