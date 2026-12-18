@@ -9,6 +9,7 @@ namespace BartenderSim;
 public sealed class SettingsWindow : Window
 {
     private const float SliderWidth = 220f;
+    private const float WrapWidth = 360f;
 
     private static readonly Vector4 Muted = new(0.62f, 0.62f, 0.66f, 1f);
 
@@ -42,5 +43,28 @@ public sealed class SettingsWindow : Window
         }
 
         ImGui.TextColored(Muted, "Controls every sound Bartender Sim plays.");
+
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Chat");
+        ImGui.SetNextItemWidth(SliderWidth * ImGuiHelpers.GlobalScale);
+        if (ImGui.BeginCombo("Serve message channel", ChatSender.Label(configuration.ChatChannel)))
+        {
+            for (var channel = ChatChannel.JustMe; channel <= ChatChannel.FreeCompany; channel++)
+            {
+                if (ImGui.Selectable(ChatSender.Label(channel), configuration.ChatChannel == channel))
+                {
+                    configuration.ChatChannel = channel;
+                    pluginInterface.SavePluginConfig(configuration);
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + (WrapWidth * ImGuiHelpers.GlobalScale));
+        ImGui.TextColored(Muted, configuration.ChatChannel == ChatChannel.JustMe
+            ? "The serve message only shows in your own chat."
+            : "The serve message is sent as a real chat message that other players can see.");
+        ImGui.PopTextWrapPos();
     }
 }

@@ -19,9 +19,10 @@ public sealed class Plugin : IDalamudPlugin
     private readonly SettingsWindow settings;
     private readonly ExportWindow export;
     private readonly ImportWindow import;
-    private readonly IChatGui chatGui;
     private readonly IPlayerState playerState;
     private readonly SoundPlayer sounds;
+    private readonly ChatSender chatSender;
+    private readonly Configuration configuration;
 
     public Plugin(
         IDalamudPluginInterface pluginInterface,
@@ -29,17 +30,19 @@ public sealed class Plugin : IDalamudPlugin
         ITextureProvider textureProvider,
         ITextureReadbackProvider textureReadback,
         IChatGui chatGui,
+        IClientState clientState,
+        IFramework framework,
         IPlayerState playerState,
         IPluginLog log)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
-        this.chatGui = chatGui;
         this.playerState = playerState;
 
         var spriteDirectory = Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sprites");
         DefaultData.InstallIfMissing(pluginInterface);
-        var configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        chatSender = new ChatSender(framework, chatGui, clientState, log);
         sounds = new SoundPlayer(Path.Combine(pluginInterface.AssemblyLocation.DirectoryName!, "Sounds"), configuration.SoundVolume, log);
         var book = new IngredientBook(pluginInterface, configuration, textureProvider);
         var recipeBook = new RecipeBook(pluginInterface, configuration, textureProvider);
@@ -76,13 +79,14 @@ public sealed class Plugin : IDalamudPlugin
         pictureEditor.Dispose();
         import.Dispose();
         sounds.Dispose();
+        chatSender.Dispose();
         windowSystem.RemoveAllWindows();
         commandManager.RemoveHandler(CommandName);
     }
 
     private void ServeDrink(DrinkVerdict verdict)
     {
-        chatGui.Print(DrinkJudge.ChatLine(BartenderName(), verdict), "Bartender Sim");
+        chatSender.Send(DrinkJudge.ChatLine(BartenderName(), verdict), configuration.ChatChannel);
     }
 
     private string BartenderName()
