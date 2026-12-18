@@ -19,18 +19,20 @@ public sealed class BarWindow : Window
     private readonly Action toggleRecipes;
     private readonly Action toggleSettings;
     private readonly Action toggleExport;
+    private readonly Action openImport;
     private readonly PantryPanel pantry;
     private readonly PreparationPanel preparation;
     private readonly GlassPanel glass;
     private readonly RecipeTablet tablet;
 
-    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, SoundPlayer sounds)
+    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, Action openImport, SoundPlayer sounds)
         : base("Neon Tap###BartenderSimBar")
     {
         this.toggleIngredients = toggleIngredients;
         this.toggleRecipes = toggleRecipes;
         this.toggleSettings = toggleSettings;
         this.toggleExport = toggleExport;
+        this.openImport = openImport;
 
         var session = new BarSession(book, recipes, sounds, serve);
         var glassArt = new GlassArt(textureProvider, spriteDirectory);
@@ -113,6 +115,17 @@ public sealed class BarWindow : Window
         if (ImGui.Button("Export"))
         {
             toggleExport();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button("Import"))
+        {
+            openImport();
+        }
+
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip("Import ingredients and recipes from a code in the clipboard.");
         }
 
         DrawKofiButton();

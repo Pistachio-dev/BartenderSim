@@ -38,6 +38,41 @@ public sealed class IngredientBook
         return null;
     }
 
+    public static bool IsCustomId(uint iconId)
+    {
+        return iconId >= FirstCustomId;
+    }
+
+    public IngredientRecord? FindByName(string name)
+    {
+        foreach (var record in Records)
+        {
+            if (string.Equals(record.Entry.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return record;
+            }
+        }
+
+        return null;
+    }
+
+    public uint Import(uint iconId, IngredientEntry entry, byte[]? picture)
+    {
+        var targetId = IsCustomId(iconId) ? NextCustomId() : iconId;
+        entry.CustomImage = null;
+        if (picture != null)
+        {
+            var path = NewImagePath(targetId);
+            File.WriteAllBytes(path, picture);
+            entry.CustomImage = Path.GetFileName(path);
+        }
+
+        configuration.RemovedIngredients.Remove(targetId);
+        configuration.Ingredients[targetId] = entry;
+        Reload();
+        return targetId;
+    }
+
     public ISharedImmediateTexture Texture(IngredientRecord record)
     {
         return record.ImagePath != null

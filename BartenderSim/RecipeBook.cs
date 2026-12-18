@@ -32,7 +32,42 @@ public sealed class RecipeBook
     public string NewPicturePath()
     {
         Directory.CreateDirectory(PictureDirectory);
-        return Path.Combine(PictureDirectory, $"recipe-{DateTime.UtcNow.Ticks}.png");
+        var ticks = DateTime.UtcNow.Ticks;
+        var path = Path.Combine(PictureDirectory, $"recipe-{ticks}.png");
+        while (File.Exists(path))
+        {
+            ticks++;
+            path = Path.Combine(PictureDirectory, $"recipe-{ticks}.png");
+        }
+
+        return path;
+    }
+
+    public RecipeEntry? FindByName(string name)
+    {
+        foreach (var recipe in Recipes)
+        {
+            if (string.Equals(recipe.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return recipe;
+            }
+        }
+
+        return null;
+    }
+
+    public void Import(RecipeEntry recipe, byte[]? picture)
+    {
+        recipe.Picture = null;
+        if (picture != null)
+        {
+            var path = NewPicturePath();
+            File.WriteAllBytes(path, picture);
+            recipe.Picture = Path.GetFileName(path);
+        }
+
+        Recipes.Add(recipe);
+        Save();
     }
 
     public void SetPicture(RecipeEntry recipe, string path)
