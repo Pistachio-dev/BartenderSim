@@ -17,6 +17,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PictureEditorWindow pictureEditor;
     private readonly RecipesWindow recipesWindow;
     private readonly SettingsWindow settings;
+    private readonly ExportWindow export;
     private readonly IChatGui chatGui;
     private readonly IPlayerState playerState;
     private readonly SoundPlayer sounds;
@@ -49,7 +50,9 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.AddWindow(recipesWindow);
         settings = new SettingsWindow(pluginInterface, configuration, sounds);
         windowSystem.AddWindow(settings);
-        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, settings.Toggle, sounds);
+        export = new ExportWindow(book, recipeBook, log);
+        windowSystem.AddWindow(export);
+        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, settings.Toggle, export.Toggle, sounds);
         windowSystem.AddWindow(bar);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)

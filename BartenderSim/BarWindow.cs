@@ -18,17 +18,19 @@ public sealed class BarWindow : Window
     private readonly Action toggleIngredients;
     private readonly Action toggleRecipes;
     private readonly Action toggleSettings;
+    private readonly Action toggleExport;
     private readonly PantryPanel pantry;
     private readonly PreparationPanel preparation;
     private readonly GlassPanel glass;
     private readonly RecipeTablet tablet;
 
-    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, SoundPlayer sounds)
+    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, SoundPlayer sounds)
         : base("Neon Tap###BartenderSimBar")
     {
         this.toggleIngredients = toggleIngredients;
         this.toggleRecipes = toggleRecipes;
         this.toggleSettings = toggleSettings;
+        this.toggleExport = toggleExport;
 
         var session = new BarSession(book, recipes, sounds, serve);
         var glassArt = new GlassArt(textureProvider, spriteDirectory);
@@ -105,6 +107,12 @@ public sealed class BarWindow : Window
         if (ImGui.Button("Settings"))
         {
             toggleSettings();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button("Export"))
+        {
+            toggleExport();
         }
 
         DrawKofiButton();
