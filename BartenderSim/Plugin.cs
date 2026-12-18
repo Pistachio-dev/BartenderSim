@@ -60,7 +60,7 @@ public sealed class Plugin : IDalamudPlugin
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Open or close Neon Tap.",
+            HelpMessage = "Open or close Bartender Sim.",
         });
 
         pluginInterface.UiBuilder.Draw += windowSystem.Draw;

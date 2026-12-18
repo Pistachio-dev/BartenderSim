@@ -54,7 +54,7 @@ public sealed class IngredientsWindow : Window
         EnsureCategories(records);
 
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextColored(Muted, "Names and tags are saved in the plugin's config file. Tags are separated by commas. A category tag (liquor, beer, wine, juice, virgin or garnish) sets its color and filter in Neon Tap; without one it's listed under Other.");
+        ImGui.TextColored(Muted, "Names and tags are saved in the plugin's config file. Tags are separated by commas. A category tag (liquor, beer, wine, juice, virgin or garnish) sets its color and filter in Bartender Sim; without one it's listed under Other.");
         ImGui.PopTextWrapPos();
 
         if (ImGui.Button("New ingredient..."))

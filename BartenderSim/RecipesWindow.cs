@@ -252,7 +252,7 @@ public sealed class RecipesWindow : Window
         ImGui.BeginGroup();
         ImGui.TextUnformatted("Picture");
         ImGui.PushTextWrapPos(0f);
-        ImGui.TextColored(Muted, "Shown in Neon Tap when this drink is mixed correctly.");
+        ImGui.TextColored(Muted, "Shown in Bartender Sim when this drink is mixed correctly.");
         ImGui.PopTextWrapPos();
         if (ImGui.Button(picture == null ? "Choose a picture..." : "Change the picture..."))
         {

@@ -26,7 +26,7 @@ public sealed class BarWindow : Window
     private readonly RecipeTablet tablet;
 
     public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, Action openImport, SoundPlayer sounds)
-        : base("Neon Tap###BartenderSimBar")
+        : base("Bartender Sim###BartenderSimBar")
     {
         this.toggleIngredients = toggleIngredients;
         this.toggleRecipes = toggleRecipes;
