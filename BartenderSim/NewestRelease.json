@@ -1,6 +1,6 @@
 {
-  "AssemblyVersion": "0.0.1.2",
+  "AssemblyVersion": "0.0.2.0",
   "DalamudApiLevel": 15,
-  "ChangeLog": "- Added more sounds.\n- Failed drinks can now be served as custom recipes.\n- Added rimming and straining options.\n- Added a setting for sound volume",
+  "ChangeLog": "- Added a warning when removing an ingredient used by one or more recipes.\n- Export and import functionality for recipes and ingredients",
   "IsTest": false
 }
