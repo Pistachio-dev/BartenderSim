@@ -316,7 +316,7 @@ public sealed class RecipesWindow : Window
         ImGui.SetNextItemWidth(160f * scale);
         if (ImGui.BeginCombo("Glass", BarMenu.Label(recipe.Glass)))
         {
-            for (var value = GlassKind.Tumbler; value <= GlassKind.CocktailCup; value++)
+            for (var value = GlassKind.Tumbler; value <= GlassKind.CoffeeCup; value++)
             {
                 if (ImGui.Selectable(BarMenu.Label(value), recipe.Glass == value))
                 {

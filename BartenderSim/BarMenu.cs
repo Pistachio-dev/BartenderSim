@@ -14,6 +14,9 @@ public enum GlassKind
     Tumbler,
     TallGlass,
     CocktailCup,
+    WineCup,
+    BeerMug,
+    CoffeeCup,
 }
 
 public sealed class Ingredient
@@ -95,6 +98,9 @@ public static class BarMenu
         {
             GlassKind.Tumbler => "Tumbler",
             GlassKind.TallGlass => "Tall glass",
+            GlassKind.WineCup => "Wine cup",
+            GlassKind.BeerMug => "Beer mug",
+            GlassKind.CoffeeCup => "Coffee cup",
             _ => "Cocktail cup",
         };
     }
@@ -105,6 +111,9 @@ public static class BarMenu
         {
             GlassKind.Tumbler => "tumbler",
             GlassKind.TallGlass => "tall_glass",
+            GlassKind.WineCup => "wine_cup",
+            GlassKind.BeerMug => "beer_mug",
+            GlassKind.CoffeeCup => "coffee_cup",
             _ => "cocktail_cup",
         };
     }

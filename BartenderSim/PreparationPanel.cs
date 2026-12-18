@@ -117,8 +117,11 @@ public sealed class PreparationPanel
 
     private void DrawGlassChoices(float scale)
     {
-        var size = new Vector2(GlassChoiceSize * scale);
-        for (var value = GlassKind.Tumbler; value <= GlassKind.CocktailCup; value++)
+        const int GlassCount = (int)GlassKind.CoffeeCup + 1;
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var fitting = (ImGui.GetContentRegionAvail().X - (spacing * (GlassCount - 1))) / GlassCount;
+        var size = new Vector2(MathF.Min(GlassChoiceSize * scale, fitting));
+        for (var value = GlassKind.Tumbler; value <= GlassKind.CoffeeCup; value++)
         {
             if (value != GlassKind.Tumbler)
             {
