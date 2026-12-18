@@ -64,6 +64,16 @@ public sealed unsafe class ChatSender : IDisposable
         pending.Enqueue(Prefix(channel) + MessagePrefix + text);
     }
 
+    public void SendCommand(string command)
+    {
+        if (!clientState.IsLoggedIn)
+        {
+            return;
+        }
+
+        pending.Enqueue(command);
+    }
+
     public void Dispose()
     {
         framework.Update -= OnUpdate;

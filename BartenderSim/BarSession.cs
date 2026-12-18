@@ -11,6 +11,7 @@ public sealed class BarSession
     private readonly RecipeBook recipes;
     private readonly SoundPlayer sounds;
     private readonly Action<DrinkVerdict> serve;
+    private readonly Action<BarEmote> emote;
     private readonly List<IngredientRecord> glassContents = new(BarMenu.MaximumPortions);
     private readonly List<uint> servedIds = new(BarMenu.MaximumPortions);
     private readonly IngredientRecord?[] garnishes = new IngredientRecord?[RecipeEntry.GarnishSlots];
@@ -18,8 +19,9 @@ public sealed class BarSession
     private double mixStartTime = double.NaN;
     private double mixDuration = MixSeconds;
 
-    public BarSession(IngredientBook book, RecipeBook recipes, SoundPlayer sounds, Action<DrinkVerdict> serve)
+    public BarSession(IngredientBook book, RecipeBook recipes, SoundPlayer sounds, Action<DrinkVerdict> serve, Action<BarEmote> emote)
     {
+        this.emote = emote;
         this.book = book;
         this.recipes = recipes;
         this.sounds = sounds;
@@ -237,6 +239,10 @@ public sealed class BarSession
         var mixSound = Method == MixMethod.Shake ? SoundEffect.Shake : SoundEffect.Stir;
         mixDuration = Math.Max(MixSeconds, sounds.LengthSeconds(mixSound));
         sounds.Play(mixSound);
+        if (Method == MixMethod.Shake)
+        {
+            emote(BarEmote.Shake);
+        }
     }
 
     public float MixProgress(double now)
@@ -265,7 +271,11 @@ public sealed class BarSession
         if (Match != null)
         {
             sounds.Play(SoundEffect.Victory);
+            emote(BarEmote.Success);
+            return;
         }
+
+        emote(BarEmote.Failure);
     }
 
     public void Serve(DrinkVerdict drink)

@@ -58,7 +58,7 @@ public sealed class Plugin : IDalamudPlugin
         windowSystem.AddWindow(export);
         import = new ImportWindow(textureProvider, book, recipeBook, log);
         windowSystem.AddWindow(import);
-        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, ingredients.Toggle, recipesWindow.Toggle, settings.Toggle, export.Toggle, import.OpenFromClipboard, sounds);
+        bar = new BarWindow(textureProvider, book, recipeBook, spriteDirectory, ServeDrink, PlayEmote, ingredients.Toggle, recipesWindow.Toggle, settings.Toggle, export.Toggle, import.OpenFromClipboard, sounds);
         windowSystem.AddWindow(bar);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -87,6 +87,14 @@ public sealed class Plugin : IDalamudPlugin
     private void ServeDrink(DrinkVerdict verdict)
     {
         chatSender.Send(DrinkJudge.ChatLine(BartenderName(), verdict), configuration.ChatChannel);
+    }
+
+    private void PlayEmote(BarEmote emote)
+    {
+        if (configuration.PlayEmotes)
+        {
+            chatSender.SendCommand(BarEmotes.Command(emote));
+        }
     }
 
     private string BartenderName()

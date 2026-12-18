@@ -66,5 +66,18 @@ public sealed class SettingsWindow : Window
             ? "The serve message only shows in your own chat."
             : "The serve message is sent as a real chat message that other players can see.");
         ImGui.PopTextWrapPos();
+
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Emotes");
+        var playEmotes = configuration.PlayEmotes;
+        if (ImGui.Checkbox("Play emotes while mixing", ref playEmotes))
+        {
+            configuration.PlayEmotes = playEmotes;
+            pluginInterface.SavePluginConfig(configuration);
+        }
+
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + (WrapWidth * ImGuiHelpers.GlobalScale));
+        ImGui.TextColored(Muted, "Your character uses /shakedrink when shaking, /joy for a perfect drink and /clutchhead for anything else. Other players nearby can see them.");
+        ImGui.PopTextWrapPos();
     }
 }

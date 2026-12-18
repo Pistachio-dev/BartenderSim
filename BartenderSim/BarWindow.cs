@@ -25,7 +25,7 @@ public sealed class BarWindow : Window
     private readonly GlassPanel glass;
     private readonly RecipeTablet tablet;
 
-    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, Action openImport, SoundPlayer sounds)
+    public BarWindow(ITextureProvider textureProvider, IngredientBook book, RecipeBook recipes, string spriteDirectory, Action<DrinkVerdict> serve, Action<BarEmote> emote, Action toggleIngredients, Action toggleRecipes, Action toggleSettings, Action toggleExport, Action openImport, SoundPlayer sounds)
         : base("Bartender Sim###BartenderSimBar")
     {
         this.toggleIngredients = toggleIngredients;
@@ -34,7 +34,7 @@ public sealed class BarWindow : Window
         this.toggleExport = toggleExport;
         this.openImport = openImport;
 
-        var session = new BarSession(book, recipes, sounds, serve);
+        var session = new BarSession(book, recipes, sounds, serve, emote);
         var glassArt = new GlassArt(textureProvider, spriteDirectory);
         pantry = new PantryPanel(book, session);
         preparation = new PreparationPanel(book, glassArt, session);

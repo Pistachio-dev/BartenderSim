@@ -16,4 +16,6 @@ public sealed class Configuration : IPluginConfiguration
     public float SoundVolume { get; set; } = 0.6f;
 
     public ChatChannel ChatChannel { get; set; } = ChatChannel.JustMe;
+
+    public bool PlayEmotes { get; set; } = true;
 }
