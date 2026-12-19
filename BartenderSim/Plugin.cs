@@ -86,7 +86,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private void ServeDrink(DrinkVerdict verdict)
     {
-        chatSender.Send(DrinkJudge.ChatLine(BartenderName(), verdict), configuration.ChatChannel);
+        chatSender.Send(BartenderName(), DrinkJudge.ChatAction(verdict), configuration.ChatChannel);
     }
 
     private void PlayEmote(BarEmote emote)

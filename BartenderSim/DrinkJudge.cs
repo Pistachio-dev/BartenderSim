@@ -73,25 +73,25 @@ public static class DrinkJudge
         return new DrinkVerdict(VerdictKind.Custom, null, string.Empty, string.Empty, name);
     }
 
-    public static string ChatLine(string bartender, DrinkVerdict verdict)
+    public static string ChatAction(DrinkVerdict verdict)
     {
         if (verdict.Kind == VerdictKind.Custom)
         {
-            return $"{bartender} mixes {WithArticle(verdict.CustomName)}, an original creation!";
+            return $"mixes {WithArticle(verdict.CustomName)}, an original creation!";
         }
 
         if (verdict.Recipe == null)
         {
-            return $"{bartender} mixes something nobody has a name for.";
+            return "mixes something nobody has a name for.";
         }
 
         var drink = WithArticle(verdict.Recipe.Name);
         return verdict.Kind switch
         {
-            VerdictKind.Perfect => $"{bartender} successfully mixes {drink}!",
-            VerdictKind.WrongIngredients => $"{bartender} mixes {drink}, but {verdict.Fault}.",
-            VerdictKind.ForgotIce => $"{bartender} mixes {drink}, but forgot the ice. How careless!",
-            _ => $"{bartender} mixes {drink} with... a personal touch.",
+            VerdictKind.Perfect => $"successfully mixes {drink}!",
+            VerdictKind.WrongIngredients => $"mixes {drink}, but {verdict.Fault}.",
+            VerdictKind.ForgotIce => $"mixes {drink}, but forgot the ice. How careless!",
+            _ => $"mixes {drink} with... a personal touch.",
         };
     }
 

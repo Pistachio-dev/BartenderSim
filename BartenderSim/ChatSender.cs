@@ -13,6 +13,7 @@ public enum ChatChannel
     Party,
     Alliance,
     FreeCompany,
+    Emote,
 }
 
 public sealed unsafe class ChatSender : IDisposable
@@ -49,15 +50,23 @@ public sealed unsafe class ChatSender : IDisposable
             ChatChannel.Party => "Party",
             ChatChannel.Alliance => "Alliance",
             ChatChannel.FreeCompany => "Free Company",
+            ChatChannel.Emote => "Emote",
             _ => "Just me",
         };
     }
 
-    public void Send(string text, ChatChannel channel)
+    public void Send(string bartender, string action, ChatChannel channel)
     {
+        var text = $"{bartender} {action}";
         if (channel == ChatChannel.JustMe || !clientState.IsLoggedIn)
         {
             chatGui.Print(text, Tag);
+            return;
+        }
+
+        if (channel == ChatChannel.Emote)
+        {
+            pending.Enqueue(Prefix(channel) + action);
             return;
         }
 
@@ -89,6 +98,7 @@ public sealed unsafe class ChatSender : IDisposable
             ChatChannel.Party => "/p ",
             ChatChannel.Alliance => "/a ",
             ChatChannel.FreeCompany => "/fc ",
+            ChatChannel.Emote => "/em ",
             _ => string.Empty,
         };
     }

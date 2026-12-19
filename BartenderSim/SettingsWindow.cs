@@ -49,7 +49,7 @@ public sealed class SettingsWindow : Window
         ImGui.SetNextItemWidth(SliderWidth * ImGuiHelpers.GlobalScale);
         if (ImGui.BeginCombo("Serve message channel", ChatSender.Label(configuration.ChatChannel)))
         {
-            for (var channel = ChatChannel.JustMe; channel <= ChatChannel.FreeCompany; channel++)
+            for (var channel = ChatChannel.JustMe; channel <= ChatChannel.Emote; channel++)
             {
                 if (ImGui.Selectable(ChatSender.Label(channel), configuration.ChatChannel == channel))
                 {
